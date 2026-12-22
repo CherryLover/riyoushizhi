@@ -50,14 +50,14 @@ function pin(el, g, lat, lon) {
   el.style.left = p.x.toFixed(1) + "px"; el.style.top = p.y.toFixed(1) + "px"; el.hidden = p.z < 0.05;
 }
 
-const fits = new Map(); // era strips: widths in proportion to years, names only where they fit
+const fits = new Map(); // era strips: widths in proportion to years
 const refit = new ResizeObserver(list => list.forEach(x => fits.get(x.target)?.()));
 function eraStrip(el, from, to, extra = "") {
   const list = ERAS.map(([a, name], i) => ({ name, a: Math.max(a, from), b: Math.min(ERAS[i + 1]?.[0] ?? 2027, to) })).filter(e => e.b > e.a);
   if (to > 2027) list.push({ name: "以后", a: 2027, b: to });
   const pos = y => (y - from) / (to - from) * 100 + "%";
   el.innerHTML = list.map(e => `<span style="left:${pos(e.a)};width:calc(${pos(e.b)} - ${pos(e.a)})"><i>${e.name}</i></span>`).join("") + extra;
-  const fit = () => { for (const s of el.querySelectorAll("span")) { const i = s.firstChild; i.hidden = false; i.hidden = i.offsetWidth + 6 > s.offsetWidth; } };
+  const fit = () => { for (const s of el.querySelectorAll("span")) { const i = s.firstChild; i.hidden = false; i.className = ""; if (i.offsetWidth + 4 > s.offsetWidth) i.className = "up"; i.hidden = i.offsetWidth > s.offsetWidth || i.offsetHeight > s.clientHeight - parseFloat(getComputedStyle(s).paddingBottom); } }; // lying down, or else standing up, or else not at all
   fits.set(el, fit); refit.observe(el); fit();
 }
 
@@ -108,7 +108,7 @@ stage($("top"), { // the whole first screen: on a phone the year goes on countin
     sunBall.render();
   },
 });
-$("again").onclick = rewind;
+$("again").onclick = () => { rewind(); $("top").querySelector(".btn").focus({ preventScroll: true }); }; // the button goes away until the run is over
 
 // ---------- the book, one column per record, corrected in red
 const live = new Map(), slips = $("slips"); // live: record -> result computed on this machine
@@ -149,7 +149,7 @@ const at = { n: 2, t: 0, from: 0, peak: 0, to: 0, play: 0 }; let whereBall = nul
 const timeAt = u => u < 0.5 ? at.from + (at.peak - at.from) * u * 2 : at.peak + (at.to - at.peak) * (u * 2 - 1); // the deepest moment sits in the middle of the strip
 const placeOf = t => t < at.peak ? (t - at.from) / (at.peak - at.from) / 2 : 0.5 + (t - at.peak) / (at.to - at.peak) / 2;
 const KIND = { T: "亮带里看到的是日全食，太阳整个被遮住。", A: "亮带里看到的是日环食，太阳只剩一圈光边。", H: "亮带里有的地方是日全食，有的地方是日环食。", P: "这一次，哪里都看不到全食。" };
-const WAIT = () => broken ? "影子的位置要现场算，你的浏览器算不了。" : "正在往回倒，还没到这一年。";
+const WAIT = () => broken ? "影子的位置要现场算，你的浏览器算不了。" : "正在往回倒，还没到这一年。", stored = b => b.mag > 0 && !live.has(b.n); // until the run gets there the picture stored with the page is shown
 function show(n, quiet) {
   const b = BOOK[n - 1], q = live.get(n), h = q?.hit, rows = []; at.n = n;
   for (const x of slips.querySelectorAll("button")) { const on = x.id === "r" + n; x.setAttribute("aria-pressed", on); x.tabIndex = on ? 0 : -1; } // one stop for the Tab key, then the arrow keys
@@ -158,7 +158,7 @@ function show(n, quiet) {
   if (b.day) {
     const rise = b.horizon === "rise";
     rows.push(["日食那天", dateName(b.day)], ["干支", b.on]);
-    if (b.mag > 0) rows.push(["曲阜时间", rise ? "日出时" : `约 ${clock(b.hour)}`], ["太阳高度", rise ? "刚出地平线" : `${b.alt}°`], ["缺了", b.dur && b.type !== "A" && b.mag >= 1 ? `全部，${b.n === 2 ? "最多" : ""}黑了 ${span(b.dur)}` : share(b.mag)]);
+    if (b.mag > 0) rows.push(["曲阜时间", rise ? "日出时" : `约 ${clock(h?.hour ?? b.hour)}`], ["太阳高度", rise ? "刚出地平线" : `${b.alt}°`], ["缺了", b.dur && b.type !== "A" && b.mag >= 1 ? `全部，${b.n === 2 ? "最多" : ""}黑了 ${span(b.dur)}` : share(b.mag)]);
     else rows.push(["曲阜", "太阳整天都是圆的"]);
   } else {
     const s = q?.seen.filter(x => x.date.y === 1 - b.bc && x.L.mag >= 0.01) ?? [];
@@ -167,7 +167,7 @@ function show(n, quiet) {
   $("facts").innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
 
   at.e = h?.e ?? null; at.dT = h?.dT ?? 0; at.seen = !!h && h.L.mag > 0; at.play = 0;
-  $("when").disabled = !at.seen; $("phases").innerHTML = "";
+  $("when").disabled = !at.seen; $("phases").innerHTML = `<i>${sun()}</i>`.repeat(9);
   if (at.seen) {
     [at.from, at.to] = K.contacts(h.e, A.Q, h.dT, h.L); at.peak = h.L.t;
     $("phases").innerHTML = Array.from({ length: 9 }, (_, i) => {
@@ -184,19 +184,19 @@ function show(n, quiet) {
 function moment() { // the sky, the clock and the shadow at time at.t
   at.moved = true;
   if (whereBall) { whereBall.t = at.seen ? at.t : -99; whereBall.dirty = true; }
-  if (!at.seen) { const b = BOOK[at.n - 1]; $("clock").textContent = live.has(at.n) || !b.mag && broken ? "太阳是圆的。" : broken ? `曲阜 ${clock(b.hour)}，${b.mag >= 1 && b.type !== "A" ? "全黑" : "缺了" + share(b.mag)}。这是事先算好的。` : WAIT(); return; }
+  if (!at.seen) { const b = BOOK[at.n - 1]; $("clock").textContent = stored(b) ? `曲阜 ${clock(b.hour)}，${b.mag >= 1 && b.type !== "A" ? "全黑" : "缺了" + share(b.mag)}。这是事先算好的${broken ? "" : "，你的设备还没算到这一年"}。` : live.has(at.n) || broken ? "太阳是圆的。" : WAIT(); return; }
   const q = K.lookAt(at.e, A.Q, at.dT, at.t), alt = q.alt * 180 / Math.PI, h = K.localHour(at.e.t + at.t / 24, at.dT, A.QUFU.lon);
   $("when").value = placeOf(at.t) * 1000;
   $("clock").textContent = `曲阜 ${clock(h)}，${alt < -0.567 ? h < 12 ? "太阳还没出来" : "太阳已经落山" : q.L2 < 0 && q.m < -q.L2 ? "全黑" : q.mag >= 0.005 ? "缺了" + share(q.mag) : "太阳是圆的"}`; $("when").setAttribute("aria-valuetext", $("clock").textContent);
 }
 stage($("sky"), {
   draw(now) {
-    if (at.play) { // from first contact to the deepest moment, slowing down towards it
+    if (at.play && at.open) { // from first contact to the deepest moment, slowing down towards it; it waits until most of the picture is on the screen
       const dt = Math.min(50, now - (at.last || now)), left = clamp((at.peak - at.t) / (at.peak - at.from), 0, 1);
       at.t += dt / 2600 * (at.peak - at.from + 0.02) * (0.35 + 1.3 * Math.sqrt(left)); if (at.t >= at.peak) { at.t = at.peak; at.play = 0; } moment();
     }
     at.last = now; const cv = $("sky"); if (!at.moved && cv.clientWidth === at.w) return; at.moved = false; at.w = cv.clientWidth;
-    if (!at.seen) { const b = BOOK[at.n - 1], [x, y, k] = broken && b.face || [3, 0, 1]; return drawSky(cv, { x, y, k, alt: broken && b.face ? b.alt : 55, u: 0.5 }); }
+    if (!at.seen) { const b = BOOK[at.n - 1], [x, y, k] = stored(b) ? b.face : [3, 0, 1]; return drawSky(cv, { x, y, k, alt: stored(b) ? b.alt : 55, u: 0.5 }); }
     const [x, y, k] = A.face(at.e, A.Q, at.dT, at.t);
     drawSky(cv, { x, y, k, alt: K.lookAt(at.e, A.Q, at.dT, at.t).alt * 180 / Math.PI, u: placeOf(at.t) });
   },
@@ -205,6 +205,7 @@ stage($("where"), {
   make() { whereBall = ball("where", { lat: 30, lon: 112, fit: 0.96 }); if (whereBall) { whereBall.drag(); whereBall.e = at.e; whereBall.lag = K.turnOf(at.dT); whereBall.t = at.seen ? at.t : -99; } else show(at.n, true); },
   draw() { if (whereBall?.render()) pin($("lu"), whereBall, A.QUFU.lat, A.QUFU.lon); },
 });
+const opens = new IntersectionObserver(([x]) => { at.open = x.intersectionRatio >= 0.6; at.last = 0; }, { threshold: [0, 0.6] }); opens.observe($("sky"));
 $("when").oninput = e => { if (!at.seen) return; at.play = 0; at.t = timeAt(e.target.value / 1000); moment(); };
 
 const centre = n => { // move only the strip, never the page
@@ -286,15 +287,15 @@ rows.onclick = e => {
   const li = e.target.closest("li"), btn = e.target.closest(".redo"); if (!li) return;
   const k = CASES.find(k => "c-" + k.key === li.id); touched = true; if (!li.classList.contains("on")) take(k.key);
   if (!btn || busy) return;
-  const got = [], others = rows.querySelectorAll(".redo"), word = btn.lastChild;
-  busy = true; spare ??= new Runner(); li.classList.add("run"); word.textContent = "0%"; for (const b of others) b.disabled = b !== btn;
+  const got = [], others = rows.querySelectorAll(".redo"), word = btn.lastChild, [bar, count, small] = ["i", "b", "small"].map(q => li.querySelector(q)), was = [bar.style.width, count.textContent, small.textContent];
+  const put = (w, n, t) => { bar.style.width = w; count.textContent = n; small.textContent = t; }, tally = () => { const r = A.score(BOOK, got, C); return [r, r.hits / BEST * 100 + "%", r.hits]; };
+  busy = true; spare ??= new Runner(); li.classList.add("run"); word.textContent = "0%"; put(0, "…", "公元 2000 年"); for (const b of others) b.disabled = b !== btn;
   const done = text => { busy = false; li.classList.remove("run"); word.textContent = text; for (const b of others) b.disabled = false; };
   spare.run({ days: -BACK, drop: k.drop, flags: k.flags, after: 365.25 * 2470 }, m => {
-    if (m.error) return done("没算成");
+    if (m.error) { put(...was); return done("没算成"); }
     got.push(...m.eclipses); word.textContent = Math.floor(m.part * 100) + "%"; li.style.setProperty("--p", m.part);
-    if (!m.end) return;
-    const r = A.score(BOOK, got, C); li.querySelector("i").style.width = r.hits / BEST * 100 + "%"; li.querySelector("b").textContent = r.hits;
-    if (k.key !== "none") li.querySelector("small").textContent = slip(r.slip); fate[k.key] = r.e; done(`${(m.ms / 1000).toFixed(1)} 秒`); say(`${k.key === "none" ? "" : "拿掉"}${k.name}：对得上 ${r.hits} 条。`);
+    if (!m.end) return m.t > sealed(BOOK.at(-1)) ? put(0, "…", yearName(Math.round(2000 + m.t / 365.25))) : put(...tally().slice(1), yearName(Math.round(2000 + m.t / 365.25))); // once in the book's own years the count goes up record by record
+    const [r, w, n] = tally(); put(w, n, k.key === "none" ? was[2] : slip(r.slip)); fate[k.key] = r.e; done(`${(m.ms / 1000).toFixed(1)} 秒`); setTimeout(() => { if (!li.classList.contains("run")) word.textContent = "重新算"; }, 4000); say(`${k.key === "none" ? "" : "拿掉"}${k.name}：对得上 ${r.hits} 条。`);
     if (li.classList.contains("on")) take(k.key);
   });
 };
@@ -325,10 +326,11 @@ function swarm() {
   });
   const top = Math.min(...SUNS.map(s => s.y)) - r - 3, H = Math.max(...SUNS.map(s => s.y)) + r + 3 - top; for (const s of SUNS) s.y -= top;
   field.setAttribute("viewBox", `0 0 ${W} ${H}`); field.style.height = H + "px";
-  field.innerHTML = SUNS.map((s, i) => `<g class="${s.n ? "yes" : "no"}${i === hot ? " hot" : ""}"><circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${r}"/>${gone(s.face) ? "" : disc(s.face, r * 0.86, s.x, s.y)}</g>`).join("");
+  const post = (m, t) => { const x = (pad + m * (W - 2 * pad)).toFixed(1); return `<line x1="${x}" x2="${x}" y1="0" y2="${(H + 6).toFixed(1)}"/><text x="${x}" y="${(H + 22).toFixed(1)}">${t}</text>`; }; // where the three numbers below draw their lines
+  field.innerHTML = `<g>${post(0.25, "四分之一")}${post(0.9, "九成")}</g>` + SUNS.map((s, i) => `<g class="${s.n ? "yes" : "no"}${i === hot ? " hot" : ""}"><circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${r}"/>${gone(s.face) ? "" : disc(s.face, r * 0.86, s.x, s.y)}</g>`).join("");
 }
 const resized = new ResizeObserver(swarm); resized.observe(field);
-function tell(i) { if (i === hot || i < 0) return; field.children[hot]?.classList.remove("hot"); hot = i; field.children[i].classList.add("hot"); $("which").textContent = about(SUNS[i]); field.setAttribute("aria-valuenow", i + 1); field.setAttribute("aria-valuetext", about(SUNS[i])); }
+function tell(i) { if (i === hot || i < 0) return; if (hot >= 0) field.children[hot + 1].classList.remove("hot"); hot = i; field.children[i + 1].classList.add("hot"); $("which").textContent = about(SUNS[i]); field.setAttribute("aria-valuenow", i + 1); field.setAttribute("aria-valuetext", about(SUNS[i])); }
 field.onpointermove = field.onpointerdown = e => { // small targets, so take the nearest one
   const b = field.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = -1, d = 900;
   SUNS.forEach((s, i) => { const q = (s.x - x) ** 2 + (s.y - y) ** 2; if (q < d) { d = q; best = i; } }); tell(best);
@@ -351,7 +353,7 @@ function civil(x, shift = 0) { // local day and hour, `shift` hours after the de
 }
 function place() {
   $("spot").textContent = here.name; youBall?.turnTo(clamp(here.lat - 6, -60, 60), here.lon, calm);
-  if (broken) { $("turnNext").textContent = $("turnLast").textContent = "这一节要现场算，你的浏览器算不了"; return; }
+  if (broken) { $("turnNext").textContent = $("turnLast").textContent = "这一节要现场算，你的浏览器算不了"; $("soon").innerHTML = ""; $("soon").previousElementSibling.hidden = true; return; }
   if (trip.first) return; // still on the way back
   const s = K.site(here.lat, here.lon), seen = all.map(e => { const dT = known(e.t); return { e, dT, L: K.local(e, s, dT) }; }).filter(x => x.L.mag >= 0.01).sort((a, b) => a.e.t - b.e.t);
   const dark = seen.filter(x => x.L.central && x.L.total), next = dark.find(x => x.e.t > NOW), last = dark.findLast(x => x.e.t <= NOW);
@@ -361,6 +363,7 @@ function place() {
   const line = x => `<b>${dateName(civil(x).day)}</b><span>${!sure(x) ? "说不准：地球自转稍有快慢，影子就会错过" : x.e.t > 54786.5 ? `全黑约 ${Math.max(1, Math.round(x.L.dur / 60))} 分钟` : `${when(x)}全黑 ${span(x.L.dur)}`}</span>`; // after 2150 the clock time is no longer good to the minute
   $("turnNext").innerHTML = next ? line(next) : trip.ahead ? "<b>照现在推算，公元 3000 年以前没有</b>" : "<b>正在往后算</b>";
   $("turnLast").innerHTML = last ? line(last) : "<b>春秋以来没有过</b>";
+  const drawn = "，球上画的就是它的影子"; $("turnNext").previousElementSibling.textContent = "下一次日全食" + (next ? drawn : ""); $("turnLast").previousElementSibling.textContent = "上一次日全食" + (!next && last && trip.ahead ? drawn : "");
   $("soon").innerHTML = seen.filter(x => x.e.t > NOW).slice(0, 4).map(x => `<li>${sun(A.face(x.e, s, x.dT, x.L.t))}<span>${dateName(civil(x).day)}</span><small>${x.L.central ? x.L.total ? "全食" : "环食" : `缺 ${cut(x.L.mag)}`}</small></li>`).join("");
   const past = dark.filter(x => x.e.t <= NOW).length, ahead = dark.filter(x => x.e.t > NOW), loose = ahead.filter(x => !sure(x)).length;
   $("times").textContent = !trip.ahead ? "正在往后算到公元 3000 年。" : `从春秋到今天，${here.name}${past ? `有过 ${past} 次日全食` : "一次日全食也没有过"}。照现在推算，到公元 3000 年${ahead.length ? `还有 ${ahead.length} 次${loose ? `，${loose === ahead.length ? "" : `其中 ${loose} 次`}说不准，画成空心的` : ""}` : "一次也没有"}。`;
@@ -376,5 +379,6 @@ stage($("you"), {
 });
 $("city").onchange = e => { const c = Object.values(CITIES).flat().find(c => c[0] === e.target.value); if (c) { [here.name, here.lat, here.lon, here.zone] = c; place(); say(`${here.name}，下一次日全食：${$("turnNext").textContent}。上一次：${$("turnLast").textContent}。`); } };
 
+$("soon").innerHTML = `<li>${sun()}<span>正在算</span><small>&nbsp;</small></li>`.repeat(4);
 show(2); rate(+$("rate").value); swarm(); eraStrip($("dark"), -722, 3000); rewind();
 requestAnimationFrame(function loop(now) { for (const s of stages.values()) if (s.on) s.draw?.(now); requestAnimationFrame(loop); });
