@@ -93,7 +93,7 @@ input::-moz-range-thumb { box-sizing: border-box; width: 32px; height: 32px; bor
 .film input:disabled { visibility: hidden }
 
 /* the Earth as a clock */
-.two { display: grid; gap: 28px } @media (max-width: 899px) { .two > .stage { width: min(100%, 78svh); margin-inline: auto } } .dial label { font-size: 19px; display: block } .dial output { font: 900 36px/1 var(--song); display: inline-block; min-width: 2.1em; text-align: center }
+.two { display: grid; gap: 28px } @media (max-width: 899px) { .two > .stage { width: min(100%, max(52svh, min(78svh, 380px))); margin-inline: auto } } .dial label { font-size: 19px; display: block } .dial output { font: 900 36px/1 var(--song); display: inline-block; min-width: 2.1em; text-align: center }
 .bars { position: relative; margin: 0 16px; display: grid; gap: 2px } .bars i { position: relative; height: 4px; background: var(--bar) } .bars i.out { opacity: .28 }
 .bars u { position: absolute; inset-block: -4px; background: var(--bone) } .bars b { position: absolute; inset-block: -12px -4px; width: 2px; margin-left: -1px; background: var(--bar) }
 .ticks { position: relative; margin: 6px 16px 0; height: 22px; font-size: 14px } .ticks span { position: absolute; transform: translateX(-50%) }
@@ -131,6 +131,7 @@ input::-moz-range-thumb { box-sizing: border-box; width: 32px; height: 32px; bor
 /* your sky */
 .pick { display: flex; align-items: center; gap: 14px } select { background: var(--ink); padding: 0 40px 0 16px; font-size: 18px; height: 48px; appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--bone) 50%), linear-gradient(-45deg, transparent 50%, var(--bone) 50%); background-size: 7px 7px; background-position: right 21px center, right 15px center; background-repeat: no-repeat }
 .turns { margin: 22px 0 } .turns div { border-top: 1px solid rgb(246 241 234 / .5); padding: 12px 0 } .red dt { color: var(--bone); font-size: 15px } .turns dd { min-height: calc(clamp(26px, 3.4vw, 36px) * 1.3 + 30px) } .turns b { font: 900 clamp(26px, 3.4vw, 36px)/1.3 var(--song); display: block } .turns span { font-size: 17px }
+.near { display: none } @media (max-width: 899px) { .near { display: inline } } /* there the date itself is above the globe, out of sight */
 .turns + h3 { margin-bottom: 14px } .soon { display: grid; gap: 14px 24px } @media (min-width: 480px) { .soon { grid-template-columns: repeat(2, max-content) } } .soon li { display: grid; grid-template-columns: 30px auto; gap: 0 10px; align-items: center; font-size: 15px; line-height: 1.4 } .soon .face { width: 30px; grid-row: 1 / 3 } .soon small { font-size: 14px }
 .wide p { margin-bottom: 10px } .wide #times { max-width: none } .long + .small { margin-top: 14px } .long { margin-inline: 0; height: 66px } .long span { padding-bottom: 22px } #dark > b { --d: clamp(10px, 1.5vw, 16px); position: absolute; top: 53px; width: var(--d); height: var(--d); margin: calc(var(--d) / -2); border-radius: 50%; background: var(--ink); border: 2px solid var(--bone); z-index: 2 } #dark > .maybe { background: #a92716 }
 

@@ -367,7 +367,7 @@ function place() {
   const drawn = "，球上画的就是它的影子"; $("turnNext").previousElementSibling.textContent = "下一次日全食" + (next ? drawn : ""); $("turnLast").previousElementSibling.textContent = "上一次日全食" + (!next && last && trip.ahead ? drawn : "");
   $("soon").innerHTML = seen.filter(x => x.e.t > NOW).slice(0, 4).map(x => `<li>${sun(A.face(x.e, s, x.dT, x.L.t))}<span>${dateName(civil(x).day)}</span><small>${x.L.central ? x.L.total ? "全食" : "环食" : `缺 ${cut(x.L.mag)}`}</small></li>`).join("");
   const past = dark.filter(x => x.e.t <= NOW).length, ahead = dark.filter(x => x.e.t > NOW), loose = ahead.filter(x => !sure(x)).length;
-  $("times").textContent = !trip.ahead ? "正在往后算到公元 3000 年。" : `从春秋到今天，${here.name}${past ? `有过 ${past} 次日全食` : "一次日全食也没有过"}。照现在推算，到公元 3000 年${ahead.length ? `还有 ${ahead.length} 次${loose ? `，${loose === ahead.length ? "" : `其中 ${loose} 次`}说不准，画成空心的` : ""}` : "一次也没有"}。`;
+  $("times").innerHTML = !trip.ahead ? "正在往后算到公元 3000 年。" : `${next ? `<span class="near">${here.name}的下一次日全食：${dateName(civil(next).day)}${sure(next) ? "" : "，说不准"}。</span>` : ""}从春秋到今天，${here.name}${past ? `有过 ${past} 次日全食` : "一次日全食也没有过"}。照现在推算，到公元 3000 年${ahead.length ? `还有 ${ahead.length} 次${loose ? `，${loose === ahead.length ? "" : `其中 ${loose} 次`}说不准，画成空心的` : ""}` : "一次也没有"}。`;
   eraStrip($("dark"), -722, 3000, dark.map(x => `<b class="${sure(x) ? "" : "maybe"}" title="${dateName(civil(x).day)}" style="left:clamp(9px, ${((x.e.t / 365.25 + 2722) / 3722 * 100).toFixed(2)}%, 100% - 9px)"></b>`).join(""));
   if (youBall) { const x = next || last; youBall.e = x?.e ?? null; if (x) youBall.lag = K.turnOf(x.dT); youBall.dirty = true; }
 }
