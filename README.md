@@ -34,9 +34,19 @@ npm start
 
 ## 怎么验证
 
+第一次先装测试要用的浏览器：
+
+```bash
+npm install && npx playwright install chromium
+```
+
+然后：
+
 ```bash
 npm test
 ```
+
+推送到 GitHub 之后，`.github/workflows/verify.yml` 每次都会自动跑同一套测试。
 
 | 测试 | 对照物 | 结果 |
 | --- | --- | --- |
@@ -46,7 +56,7 @@ npm test
 | `bits-*` | 自己 | 两份 WebAssembly 倒退 4,972,879 步，月球坐标逐位相同 |
 | `book` | 页面上的文字 | 页面里的统计数字都由一次新的计算得出；拿掉一样东西之后，影子确实经过文字里写的地方 |
 | `refit` | 自己 | 重新调过起点之后，最近三百年的太阳和月亮离原样不到 30″；没有木星对上 28 条，没有潮汐只有 18 条 |
-| `page*` | 真实浏览器 | 所有控件；320 到 768 像素宽；没有 WebGL、Worker 或 WebAssembly 时的表现 |
+| `page*` | 真实浏览器 | 所有控件；320 到 768 像素宽，还有横放的手机；没有 WebGL、Worker 或 WebAssembly 时的表现 |
 
 ## 知道的局限
 
@@ -59,4 +69,4 @@ npm test
 
 ## 出处
 
-《春秋》经文：[Kanripo KR1e0001](https://github.com/kanripo/KR1e0001)，校以四库本和四部丛刊本，另与维基文库独立录文逐字比对。前人的对账：《梦溪笔谈》卷十八，[Kanripo KR3j0092](https://github.com/kanripo/KR3j0092)。日食表：Fred Espenak、Jean Meeus，[Five Millennium Catalog of Solar Eclipses](https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html)（NASA/TP-2009-214174）。起始状态：JPL DE441。地球自转：Stephenson、Morrison、Hohenkerk 2016；Morrison 等 2021；Hayakawa 等 2025。海岸线：Natural Earth（公有领域）。字体：思源宋体、朱雀仿宋，均为 SIL OFL，页面里只带用到的字。
+《春秋》经文：[Kanripo KR1e0001](https://github.com/kanripo/KR1e0001)，校以四库本和四部丛刊本，另与维基文库独立录文逐字比对。前人的对账：《梦溪笔谈》卷十八，[Kanripo KR3j0092](https://github.com/kanripo/KR3j0092)。日食表：Fred Espenak、Jean Meeus，[Five Millennium Catalog of Solar Eclipses](https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html)（NASA/TP-2009-214174），收在 `data/nasa.csv`；Eclipse Predictions by Fred Espenak (NASA's GSFC)。起始状态：JPL DE441。地球自转：Stephenson、Morrison、Hohenkerk 2016；Morrison 等 2021；Hayakawa 等 2025。海岸线：Natural Earth（公有领域）。字体：思源宋体、朱雀仿宋，均为 SIL OFL，页面里只带用到的字。
