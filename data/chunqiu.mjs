@@ -1,6 +1,6 @@
 // The 37 records. Text: Zuo recension of the Annals, simplified characters, modern punctuation,
-// collated against the Siku and Sibu congkan editions (n 26 reads 乙亥 with Gongyang, Guliang and
-// Hanshu; the vulgate has 乙卯). [n, duke, reign year, BC, text, ganzhi or "", note or ""]
+// collated against the Siku and Sibu congkan editions and the re-cut Tang stone classics (n 26 reads
+// 乙亥 with the stones, Gongyang, Guliang and Hanshu; the Sibu congkan and some later prints have 乙卯). [n, duke, reign year, BC, text, ganzhi or "", note or ""]
 export const RECORDS = [
 [1, "隐公", 3, 720, "三年春王二月己巳，日有食之。", "己巳", "全书第一条。从这个己巳日起，每六十天一轮数到今天，次序仍然接得上，一天不多，一天不少。"],
 [2, "桓公", 3, 709, "秋七月壬辰朔，日有食之，既。", "壬辰", "既，就是吃尽了。《公羊传》这样解释：“既者何？尽也。”"],
@@ -27,7 +27,7 @@ export const RECORDS = [
 [23, "襄公", 23, 550, "二十有三年春王二月癸酉朔，日有食之。", "癸酉", ""],
 [24, "襄公", 24, 549, "秋七月甲子朔，日有食之，既。", "甲子", "书里第三个“既”，也是最稳的一个：曲阜全黑了五分多钟。"],
 [25, "襄公", 24, 549, "八月癸巳朔，日有食之。", "癸巳", "上个月刚刚全食，这个月不可能再食。那一天，全世界都没有日食。"],
-[26, "襄公", 27, 546, "冬十有二月乙亥朔，日有食之。", "乙亥", "《左传》自己写的是十一月，还说“司历过也，再失闰矣”：管历法的官员错了，漏了两个闰月。通行本的干支作“乙卯”，《公羊传》《谷梁传》和《汉书》都作“乙亥”，算出来也是乙亥。"],
+[26, "襄公", 27, 546, "冬十有二月乙亥朔，日有食之。", "乙亥", "《左传》自己写的是十一月，还说“司历过也，再失闰矣”：管历法的官员错了，漏了两个闰月。有些刻本把干支印成“乙卯”，唐石经、《公羊传》《谷梁传》和《汉书》都作“乙亥”，算出来也是乙亥。"],
 [27, "昭公", 7, 535, "夏四月甲辰朔，日有食之。", "甲辰", "晋侯问这次日食该谁倒霉。士文伯答：“鲁、卫恶之。卫大，鲁小。”当年秋天卫侯去世，冬天鲁国的执政季武子也死了。"],
 [28, "昭公", 15, 527, "六月丁巳朔，日有食之。", "丁巳", ""],
 [29, "昭公", 17, 525, "夏六月甲戌朔，日有食之。", "甲戌", "全书唯一差一天的干支：写的是甲戌，日食在前一天癸酉。月份也错了。"],

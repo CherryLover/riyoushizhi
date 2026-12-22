@@ -19,7 +19,7 @@ test("the day count: the first of the book, and days nobody disputes", () => {
 test("a fresh run gives the answers written on the page", async () => {
   const { list, moon, steps } = await run({ days: -YEARS * 2723 }); assert.deepEqual(moon, FACTS.moon); assert.equal(steps, FACTS.steps); assert.equal(list.length, FACTS.eclipses);
   const res = BOOK.map(b => A.check({ ...b, gi: b.gz ? K.ganzhiOf(b.gz) : -1 }, list, C));
-  res.forEach((r, i) => { const b = BOOK[i]; assert.equal(r.verdict, b.verdict, `record ${b.n}`); if (b.day) { assert.deepEqual([r.hit.date.y, r.hit.date.m, r.hit.date.d], b.day); assert.equal(r.hit.gz, b.on); assert.ok(Math.abs(r.hit.L.mag - b.mag) < 0.006); } });
+  res.forEach((r, i) => { const b = BOOK[i]; assert.equal(r.verdict, b.verdict, `record ${b.n}`); if (b.day) { assert.deepEqual([r.hit.date.y, r.hit.date.m, r.hit.date.d], b.day); assert.equal(r.hit.gz, b.on); assert.ok(Math.abs(r.hit.L.mag - b.mag) < 0.006); if (b.mag) assert.equal(Math.round(b.hour * 12), Math.round(r.hit.hour * 12), `clock of record ${b.n}`); } });
   const count = v => res.filter(r => r.verdict === v).length; assert.deepEqual([count("match"), count("restored"), count("offday"), count("elsewhere"), count("none")], [29, 2, 1, 1, 4]);
 
   // "一百五十多次硬币": by the reader's own sum (34 records, one chance in 60) and with each year's real chances
@@ -33,6 +33,6 @@ test("a fresh run gives the answers written on the page", async () => {
   const at601 = A.range(res[12].hit.e, res[12].hit.day, true); assert.equal(at601[0].toFixed(2), "1.97"); says("1.97 毫秒以上"); assert.ok(res[12].hit.L.mag < 0.95 && res[12].hit.L.mag > 0.85);
 
   const seen = A.visible(list, C); assert.equal(seen.length, 96); assert.equal(SEEN.length, 96); assert.equal(SEEN.filter(s => s.n).length, 32); says("能看到 96 次日食，书上记了 32 次"); says("另外六十四次");
-  const written = new Set(SEEN.filter(s => s.n).map(s => s.day.join())), share = (a, b) => { const g = seen.filter(s => s.L.mag >= a && s.L.mag < b); return `${g.filter(s => written.has([s.date.y, s.date.m, s.date.d].join())).length} / ${g.length}`; }; assert.equal(share(0, 0.2), "0 / 22"); assert.equal(share(0.9, 9), "6 / 8"); says("0 / 22"); says("6 / 8");
+  const written = new Set(SEEN.filter(s => s.n).map(s => s.day.join())), share = (a, b) => { const g = seen.filter(s => s.L.mag >= a && s.L.mag < b); return `${g.filter(s => written.has([s.date.y, s.date.m, s.date.d].join())).length} / ${g.length}`; }; assert.equal(share(0, 0.25), "0 / 25"); assert.equal(share(0.9, 9), "6 / 8"); says("0 / 25"); says("6 / 8");
   assert.deepEqual(SEEN.filter(s => s.mag >= 0.9 && !s.n).map(s => 1 - s.day[0]), [653, 614]); says("653 年和 614 年");
 });

@@ -213,6 +213,7 @@ const step = d => { only(null); show((at.n - 1 + d + 37) % 37 + 1); centre(at.n)
 $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
 slips.onclick = e => { const b = e.target.closest("button"); if (b) show(+b.id.slice(1)); };
 slips.onkeydown = e => { const d = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (d) { e.preventDefault(); step(d); $("r" + at.n).focus({ preventScroll: true }); } };
+$("old").onclick = () => { only(null); show(4); centre(4); $("who").scrollIntoView({ behavior: calm ? "auto" : "smooth" }); };
 $("tally").onclick = e => {
   const k = e.target.closest("button")?.dataset.kind; if (!k) return;
   if (slips.dataset.only === k) return only(null);

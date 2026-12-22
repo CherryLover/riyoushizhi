@@ -106,6 +106,15 @@ function look(e, s, lag, t) {
 export const lookAt = (e, s, dT, t) => look(e, s, turnOf(dT), t);
 
 const HOR = -0.5667 * DEG; // refraction lifts the Sun by about its own size at the horizon
+function crossing(e, s, lag, from, side) { // the sunrise after `from` (side 1) or the sunset before it (-1); null if not within 3.2 hours
+  let t = from;
+  for (let i = 0; i < 4; i++) {
+    const d = poly(e.d, t), c = (Math.sin(HOR) - Math.sin(d) * s.sf) / (Math.cos(d) * s.cf); if (Math.abs(c) >= 1) return null;
+    const left = -side * Math.acos(c) - (poly(e.mu, t) - lag + s.la); // how far the Earth still has to turn
+    t += (i ? mod(left + Math.PI, TAU) - Math.PI : side > 0 ? mod(left, TAU) : -mod(-left, TAU)) / e.mu[1]; if (Math.abs(t - from) > 3.2) return null;
+  }
+  return t;
+}
 
 // What can be seen from one place. mag is the largest magnitude reached with the Sun up (0 if none).
 export function local(e, s, dT) {
@@ -120,12 +129,12 @@ export function local(e, s, dT) {
   const out = { t, mag: 0, alt: best.alt / DEG, az: best.az / DEG, full: best.mag, central: false, dur: 0, horizon: "" };
   if (best.mag <= 0) return out;
   if (best.alt >= HOR) { out.mag = best.mag; }
-  else { // Sun is down at maximum: look for the best moment while it is up
-    let bt = null, bm = 0;
-    for (let a = -3.2; a <= 3.2; a += 0.02) { const q = look(e, s, lag, t + a); if (q.alt >= HOR && q.mag > bm) { bm = q.mag; bt = t + a; } }
-    if (bt === null) return out;
-    const q = look(e, s, lag, bt);
-    out.horizon = bt > t ? "rise" : "set"; out.t = bt; out.mag = q.mag; out.alt = q.alt / DEG; out.az = q.az / DEG;
+  else { // the Sun is down at the deepest moment; away from it the bite only shrinks, so the best view is right at the horizon
+    for (const side of [1, -1]) {
+      const a = crossing(e, s, lag, t, side), q = a !== null && look(e, s, lag, a); if (!q || q.mag <= out.mag) continue;
+      out.horizon = side > 0 ? "rise" : "set"; out.t = a; out.mag = q.mag; out.alt = q.alt / DEG; out.az = q.az / DEG;
+    }
+    if (!out.mag) return out;
   }
   const q = look(e, s, lag, out.t);
   if (q.m < Math.abs(q.L2)) {

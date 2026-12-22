@@ -9,7 +9,7 @@ const book = RECORDS.map(([n, duke, y, bc, text, gz, note]) => {
   const out = { n, duke, y, bc, text, gz, note, verdict: q.verdict };
   if (h) {
     out.day = [h.date.y, h.date.m, h.date.d]; out.on = h.gz; out.type = h.e.type; out.mag = r(h.L.mag, 2);
-    if (h.L.mag > 0) { out.hour = r(h.hour, 1); out.alt = r(h.L.alt, 0); if (h.L.horizon) out.horizon = h.L.horizon; if (h.L.central) out.dur = Math.round(h.L.dur); out.face = A.face(h.e, A.Q, h.dT, h.L.t).map(v => r(v, 3)); }
+    if (h.L.mag > 0) { out.hour = r(h.hour, 3); out.alt = r(h.L.alt, 0); if (h.L.horizon) out.horizon = h.L.horizon; if (h.L.central) out.dur = Math.round(h.L.dur); out.face = A.face(h.e, A.Q, h.dT, h.L.t).map(v => r(v, 3)); }
     if (["match", "restored", "offday"].includes(q.verdict)) out.range = A.range(h.e, h.day).map(v => r(v, 3));
     if (/既/.test(text)) out.whole = (A.range(h.e, h.day, true) || []).map(v => r(v, 3));
   }

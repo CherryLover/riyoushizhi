@@ -73,7 +73,8 @@ blockquote { font: clamp(27px, 3vw, 34px)/1.4 var(--fang) } .verdict { font-weig
 .film { container-type: inline-size } .film input[type=range] { position: absolute; inset: 0; height: 100%; --w: 11.11cqw } .film input[type=range]::-webkit-slider-runnable-track { height: 100% }
 @media (min-width: 640px) { .rec { grid-template-columns: 1fr 1fr } .rec .txt { grid-column: 1 / -1 } }
 @media (min-width: 1000px) { .rec { grid-template-columns: 5fr 5.4fr 4.4fr } .rec .txt { grid-column: auto } }
-.odds { margin-top: 56px } .odds p:first-child { font-size: clamp(19px, 2vw, 23px); line-height: 1.7; max-width: 34em; margin-bottom: 12px }
+.odds { display: grid; gap: 28px clamp(32px, 5vw, 72px); margin-top: 56px } .odds > p:first-child { font-size: clamp(19px, 2vw, 23px); line-height: 1.7 } .odds p + p { margin-top: .8em }
+@media (min-width: 900px) { .odds { grid-template-columns: 1fr 1.12fr } .odds > .small { grid-column: 1 / -1 } }
 
 /* sliders: a plain rail and a round thumb; the film strip has a frame instead */
 input[type=range] { -webkit-appearance: none; appearance: none; background: none; margin: 0; width: 100%; height: 44px; cursor: ew-resize; touch-action: pan-y }
