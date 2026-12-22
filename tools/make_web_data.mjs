@@ -17,7 +17,7 @@ ${B.map(b => `  ${JSON.stringify(I.state[b])}, // ${b}`).join("\n")}
 export const AXES = ${JSON.stringify(I.axes)};
 export const TIDE = ${I.k2dt}; // how strongly the tides brake the Moon: k2 times the lag of the bulge, days
 // The engine (engine/engine.c), compiled twice: with and without SIMD.
-export const SIMD =\n${b64("web/engine.wasm")}export const PLAIN =\n${b64("web/engine-scalar.wasm")}`);
+export const SIMD =\n${b64("engine/engine.wasm")}export const PLAIN =\n${b64("engine/engine-scalar.wasm")}`);
 const D = J("data/deltat.json");
 fs.writeFileSync(at("web/rotation.js"), `// Written by build.sh from data/deltat.json.
 // How far the turning Earth lags a perfect clock (Delta T, seconds), as published:

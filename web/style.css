@@ -43,7 +43,7 @@ h1 .col { display: flex; flex-direction: column; justify-content: space-between;
   header { --D: min(76svh, 45vw); min-height: 100svh; grid-template: 1fr auto / auto minmax(0, 1fr); column-gap: clamp(32px, 4.5vw, 84px); row-gap: 20px } .say, h1 { align-self: center } .year { font-size: clamp(34px, 3.1vw, 52px) } #eras { grid-column: 1 / -1; align-self: end }
 }
 
-nav { display: flex; overflow-x: auto; padding-inline: clamp(16px, 4vw, 64px); gap: 4px 26px; border-bottom: 1px solid rgb(246 241 234 / .22); scrollbar-width: none } nav a { flex: none; line-height: 52px; font-size: 15px; text-decoration: none } nav a:hover { color: var(--hot) }
+nav { display: flex; overflow-x: auto; padding-inline: clamp(16px, 4vw, 64px); gap: 4px 26px; border-bottom: 1px solid rgb(246 241 234 / .22); scrollbar-width: none } nav a { flex: none; min-width: 44px; line-height: 52px; font-size: 15px; text-align: center; text-decoration: none } nav a:hover { color: var(--hot) }
 
 /* the book */
 .tally { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; margin-top: 32px; background: rgb(246 241 234 / .25); border-block: 1px solid rgb(246 241 234 / .25) }
@@ -52,7 +52,7 @@ nav { display: flex; overflow-x: auto; padding-inline: clamp(16px, 4vw, 64px); g
 @media (max-width: 640px) { .tally { grid-template-columns: 1fr } .tally button, .tally button + button { grid-template-columns: 62px 1fr; align-items: center; padding: 9px 0; font-size: 16px } .tally b { font-size: 34px } }
 .tally button:hover, .tally [aria-pressed=true] { color: var(--hot) }
 .slips { direction: rtl; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 28px auto 0; max-width: 1400px; padding: 0 clamp(16px, 2vw, 28px) 12px; scrollbar-color: #6b5a54 transparent }
-.slips li { direction: ltr; scroll-snap-align: center; flex: 1 0 44px; border-left: 1px solid rgb(246 241 234 / .22) } .slips li:first-child { border-right: 1px solid rgb(246 241 234 / .22) }
+.slips li { direction: ltr; scroll-snap-align: center; flex: 1 0 46px; border-left: 1px solid rgb(246 241 234 / .22) } .slips li:first-child { border-right: 1px solid rgb(246 241 234 / .22) }
 .slips button { width: 100%; height: 100%; border-radius: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 0 18px; transition: opacity .2s } .slips .dim { opacity: .28 }
 .slips .face { width: 24px } .face path { fill: currentColor } .ring { fill: none; stroke: currentColor; stroke-width: .16 } .slips b { font-size: 13px; font-weight: 400; line-height: 1 }
 .slips span { writing-mode: vertical-rl; font: 19px/1.2 var(--fang); letter-spacing: .06em; min-height: 21em; text-align: start; white-space: nowrap } .slips span i { font-style: normal; color: #cdbfb6; margin-block-end: 0; margin-bottom: .7em }
@@ -82,7 +82,7 @@ input::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32p
 input::-moz-range-thumb { box-sizing: border-box; width: 32px; height: 32px; border-radius: 50%; background: var(--bone); border: 9px solid var(--bar) }
 .film input[type=range]::-webkit-slider-runnable-track { background: none } .film input[type=range]::-moz-range-track { background: none }
 .film input::-webkit-slider-thumb { width: var(--w); height: 100%; margin: 0; border-radius: 0; background: none; border: 2px solid var(--hot) } .film input::-moz-range-thumb { width: var(--w); height: 100%; border-radius: 0; background: none; border: 2px solid var(--hot) }
-.film input:disabled { visibility: hidden }
+.film:has(:disabled) { visibility: hidden }
 
 /* the Earth as a clock */
 .two { display: grid; gap: 28px } .dial label { font-size: 19px; display: block } .dial output { font: 900 36px/1 var(--song); display: inline-block; min-width: 2.1em; text-align: center }

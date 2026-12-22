@@ -133,9 +133,13 @@ export function local(e, s, dT) {
     const n = Math.hypot(...q.rate), del = Math.abs(q.u * q.rate[1] - q.v * q.rate[0]) / n;
     out.dur = 7200 * Math.sqrt(Math.max(0, q.L2 * q.L2 - del * del)) / n;
   }
-  const half = Math.sqrt(Math.max(0, best.L1 ** 2 - best.m ** 2)) / Math.hypot(...best.rate);
-  out.t1 = t - half; out.t4 = t + half;
+  out.peak = t;
   return out;
+}
+// First and last touch, hours, whether or not the Sun is up: walk away from the middle, then halve.
+export function contacts(e, s, dT, L) {
+  const lag = turnOf(dT), bitten = t => look(e, s, lag, t).mag > 0;
+  return [-0.1, 0.1].map(d => { let a = L.peak, b = a + d; while (bitten(b)) { a = b; b += d; } for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (bitten(m)) a = m; else b = m; } return a; });
 }
 
 // Where the shadow axis meets the ground at time t (hours): [lat, lon] in degrees or null.

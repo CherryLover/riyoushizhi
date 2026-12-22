@@ -1,5 +1,5 @@
-import sys, time, numpy as np
-sys.path.insert(0, "/home/user/riyoushizhi/tools"); import lab
+"""Moon and Sun longitude errors against DE441.  usage: check_de441.py -0.2 12 1 0.002184 1,9,18,27"""
+import sys, time; import lab
 h=float(sys.argv[1]); order=int(sys.argv[2]); ev=int(sys.argv[3]); lag=float(sys.argv[4]); cents=[int(c) for c in sys.argv[5].split(",")]
 e=lab.Engine(lab.build(f"c{h}_{order}_{ev}_{lag}")); e.begin(h=h,order=order,evals=ev,k2dt=lag)
 R=lab.ref(); t0=time.time(); out=[]

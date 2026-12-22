@@ -4,7 +4,7 @@
 export function sunPath(x, y, k, R = 1, cx = 0, cy = 0) {
   const d = Math.hypot(x, y), P = (a, r, ox, oy) => `${(cx + R * (ox + r * Math.cos(a))).toFixed(2)} ${(cy - R * (oy + r * Math.sin(a))).toFixed(2)}`;
   const disc = (r, ox, oy, sweep) => `M${P(0, r, ox, oy)}A${R * r} ${R * r} 0 1 ${sweep} ${P(Math.PI, r, ox, oy)}A${R * r} ${R * r} 0 1 ${sweep} ${P(0, r, ox, oy)}Z`;
-  if (d >= 1 + k) return disc(1, 0, 0, 0);
+  if (d >= 1 + k - 1e-3) return disc(1, 0, 0, 0); // at the very touch the two arcs would share one point and vanish
   if (d <= k - 1) return "";
   if (d <= 1 - k) return disc(1, 0, 0, 0) + disc(k, x, y, 1);
   const th = Math.atan2(y, x), a = Math.acos((1 + d * d - k * k) / (2 * d)), b = Math.acos((d * d + k * k - 1) / (2 * d * k));

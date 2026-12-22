@@ -139,7 +139,9 @@ function arrive(m) { // the first run has reached 723 BC
 }
 
 // ---------- one record: what was written, what was seen, where the shadow went
-const at = { n: 2, t: 0, from: 0, to: 0, play: 0 }; let whereBall = null;
+const at = { n: 2, t: 0, from: 0, peak: 0, to: 0, play: 0 }; let whereBall = null;
+const timeAt = u => u < 0.5 ? at.from + (at.peak - at.from) * u * 2 : at.peak + (at.to - at.peak) * (u * 2 - 1); // the deepest moment sits in the middle of the strip
+const placeOf = t => t < at.peak ? (t - at.from) / (at.peak - at.from) / 2 : 0.5 + (t - at.peak) / (at.to - at.peak) / 2;
 const VERDICT = { match: "对上了", restored: "书上没写日子，算得出来", offday: "差一天", elsewhere: "日子对，鲁国却看不见", none: "对不上" };
 function show(n, quiet) {
   const b = BOOK[n - 1], q = live.get(n), h = q?.hit, rows = []; at.n = n;
@@ -160,9 +162,9 @@ function show(n, quiet) {
   at.e = h?.e ?? null; at.dT = h?.dT ?? 0; at.seen = !!h && h.L.mag > 0; at.play = 0;
   $("when").disabled = !at.seen; $("phases").innerHTML = "";
   if (at.seen) {
-    at.from = h.L.t1; at.to = h.L.t4; at.peak = h.L.t;
+    [at.from, at.to] = K.contacts(h.e, A.Q, h.dT, h.L); at.peak = h.L.t;
     $("phases").innerHTML = Array.from({ length: 9 }, (_, i) => {
-      const t = at.from + (at.to - at.from) * i / 8, up = K.lookAt(at.e, A.Q, at.dT, t).alt > -0.0099;
+      const t = timeAt(i / 8), up = K.lookAt(at.e, A.Q, at.dT, t).alt > -0.0099;
       return `<i class="${up ? "" : "down"}">${sun(A.face(at.e, A.Q, at.dT, t))}</i>`;
     }).join("");
     const go = !calm && !(quiet && at.played); at.t = go ? at.from : at.peak; if (go) at.play = at.played = 1;
@@ -177,8 +179,8 @@ function moment() { // the sky, the clock and the shadow at time at.t
   if (whereBall) { whereBall.t = at.seen ? at.t : -99; whereBall.dirty = true; }
   if (!at.seen) { $("clock").textContent = live.has(at.n) ? "太阳是圆的。" : "正在往回倒，还没到这一年。"; return; }
   const q = K.lookAt(at.e, A.Q, at.dT, at.t), alt = q.alt * 180 / Math.PI, h = K.localHour(at.e.t + at.t / 24, at.dT, A.QUFU.lon);
-  $("when").value = (at.t - at.from) / (at.to - at.from) * 1000;
-  $("clock").textContent = `曲阜 ${clock(h)}，${alt < -0.567 ? "太阳还没出来" : q.L2 < 0 && q.m < -q.L2 ? "全黑" : q.mag > 0 ? "遮住" + share(q.mag) : "太阳是圆的"}`;
+  $("when").value = placeOf(at.t) * 1000;
+  $("clock").textContent = `曲阜 ${clock(h)}，${alt < -0.567 ? "太阳还没出来" : q.L2 < 0 && q.m < -q.L2 ? "全黑" : q.mag >= 0.005 ? "遮住" + share(q.mag) : "太阳是圆的"}`;
 }
 stage($("sky"), {
   draw(now) {
@@ -189,14 +191,14 @@ stage($("sky"), {
     at.last = now; const cv = $("sky"); if (!at.moved && cv.clientWidth === at.w) return; at.moved = false; at.w = cv.clientWidth;
     if (!at.seen) return drawSky(cv, { x: 3, y: 0, k: 1, alt: 55, u: 0.5 });
     const [x, y, k] = A.face(at.e, A.Q, at.dT, at.t);
-    drawSky(cv, { x, y, k, alt: K.lookAt(at.e, A.Q, at.dT, at.t).alt * 180 / Math.PI, u: (at.t - at.from) / (at.to - at.from) });
+    drawSky(cv, { x, y, k, alt: K.lookAt(at.e, A.Q, at.dT, at.t).alt * 180 / Math.PI, u: placeOf(at.t) });
   },
 });
 stage($("where"), {
   make() { whereBall = ball("where", { lat: 30, lon: 112, fit: 0.96 }); if (whereBall) { whereBall.drag(); whereBall.e = at.e; whereBall.lag = K.turnOf(at.dT); whereBall.t = at.seen ? at.t : -99; } },
   draw() { if (whereBall?.dirty) { whereBall.render(); pin($("lu"), whereBall, A.QUFU.lat, A.QUFU.lon); } },
 });
-$("when").oninput = e => { if (!at.seen) return; at.play = 0; at.t = at.from + (at.to - at.from) * e.target.value / 1000; moment(); };
+$("when").oninput = e => { if (!at.seen) return; at.play = 0; at.t = timeAt(e.target.value / 1000); moment(); };
 
 const centre = n => { // move only the strip, never the page
   const a = slips.getBoundingClientRect(), b = $("r" + n).getBoundingClientRect();

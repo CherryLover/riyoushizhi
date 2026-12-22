@@ -1,7 +1,7 @@
 """Drive the native build of engine.c from Python and compare with DE441."""
 import ctypes, json, os, subprocess, sys, numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REF = "/tmp/claude-0/s/509995185318/scratchpad/ref"
+REF = os.environ.get("DE441_REF", os.path.join(ROOT, "ref"))  # samples written by de441.py
 NAMES = ["sun","mercury","venus","earth","mars","jupiter","saturn","uranus","neptune","pluto","moon"]
 EMRAT = 81.30056822149722
 GMB = 8.997011392947347e-10
@@ -10,7 +10,7 @@ GM = [0.00029591220828411956, 4.912500194889318e-11, 7.243452332644119e-10, GMB*
 AS = 206264.80624709636
 
 def build(tag="lab", extra=()):
-    so = f"/tmp/claude-0/s/509995185318/scratchpad/{tag}.so"
+    so = f"{ROOT}/{tag}.so"
     subprocess.check_call(["clang","-O3","-march=x86-64-v2","-ffp-contract=off","-shared","-fPIC","-o",so,f"{ROOT}/engine/engine.c",*extra])
     return so
 

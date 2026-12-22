@@ -21,7 +21,7 @@ export async function simulate({ days, drop = [], flags = 15, tide = TIDE, after
   f(E.ptr_q(), 13).set(AXES);
   const h = days < 0 ? -STEP : STEP, total = Math.round(days / h), size = E.event_size();
   E.begin(h, flags, tide, 12, 1);
-  let done = 0, eclipses = [], paint = [], last = performance.now(), ms = 0;
+  let done = 0, eclipses = [], paint = [], last = performance.now(), ms = 0, slice = 40; // ms of work between two reports
   while (done < total) {
     const t0 = performance.now(), n = Math.min(4000, total - done), k = E.advance(n); done += n;
     if (k) {
@@ -33,12 +33,13 @@ export async function simulate({ days, drop = [], flags = 15, tide = TIDE, after
       }
     }
     ms += performance.now() - t0;
-    if (performance.now() - last > 40 || done === total) {
+    if (performance.now() - last > slice || done === total) {
       const end = done === total, x = f(E.ptr_x(), 33);
       post({ t: done * h, steps: done, part: done / total, moons: E.new_moons(), eclipses, paint, end, ms, moon: end ? [x[30], x[31], x[32]] : null }, paint.map(s => s.v.buffer));
-      eclipses = []; paint = []; last = performance.now();
-      await new Promise(r => setTimeout(r)); // let a newer request in
+      eclipses = []; paint = [];
+      const rest = performance.now(); await new Promise(r => setTimeout(r)); // let a newer request in, and the page draw
       if (!alive()) return;
+      last = performance.now(); slice = Math.max(40, Math.min(250, last - rest)); // where drawing is slow, take turns evenly
     }
   }
 }

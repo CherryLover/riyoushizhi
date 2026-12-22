@@ -5,7 +5,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const INIT = JSON.parse(fs.readFileSync(path.join(ROOT, "data/init.json")));
 export const NAMES = ["sun", "mercury", "venus", "earth", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto", "moon"];
 export async function engine({ h = -0.2, flags = 15, lag = INIT.k2dt, drop = [], file = "engine.wasm" } = {}) {
-  const { instance: { exports: E } } = await WebAssembly.instantiate(fs.readFileSync(path.join(ROOT, "web", file)));
+  const { instance: { exports: E } } = await WebAssembly.instantiate(fs.readFileSync(path.join(ROOT, "engine", file)));
   const f = (p, n) => new Float64Array(E.memory.buffer, p, n);
   f(E.ptr_gm(), 11).set(NAMES.map(n => drop.includes(n) ? 0 : INIT.gm[n]));
   NAMES.forEach((n, i) => { f(E.ptr_x() + 24 * i, 3).set(INIT.state[n].slice(0, 3)); f(E.ptr_v() + 24 * i, 3).set(INIT.state[n].slice(3)); });

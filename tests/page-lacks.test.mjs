@@ -1,0 +1,6 @@
+// Where a browser lacks something the page still tells the truth.
+import test from "node:test"; import assert from "node:assert/strict"; import { open, text, has, see } from "./browser.mjs";
+
+test("no WebGL2: plain discs, same answers", async () => { const p = await open({}, () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return k === "webgl2" ? null : g.call(this, k, ...a); }; }); await has(p, "found", /倒完了/); assert.match(await text(p, "agree"), /答案一致/); assert.ok(await p.locator("#sun.flat").count()); assert.deepEqual(p.bad, []); await p.close(); });
+test("no workers: the page does the work itself", async () => { const p = await open({}, () => { delete window.Worker; }); await has(p, "found", /倒完了/); assert.match(await text(p, "agree"), /答案一致/); assert.deepEqual(p.bad, []); await p.close(); });
+test("no WebAssembly: results worked out beforehand, and it says so", async () => { const p = await open({}, () => { delete window.WebAssembly; delete window.Worker; }); await has(p, "found", /没能运行/, 15000); assert.match(await text(p, "agree"), /事先算好/); assert.equal(await p.locator("#slips .wait").count(), 0); await see(p, "#here"); assert.match(await text(p, "turnNext"), /算不了/); assert.deepEqual(p.bad, []); await p.close(); });
