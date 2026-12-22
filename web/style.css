@@ -4,7 +4,7 @@
   --song: Song, "Source Han Serif SC", "Noto Serif SC", "Songti SC", SimSun, serif; --fang: Fang, STFangsong, FangSong, "Songti SC", serif }
 * { box-sizing: border-box; min-width: 0 }
 html { background: var(--ink); scroll-behavior: smooth; -webkit-text-size-adjust: 100% }
-body { margin: 0; overflow-x: clip; background: var(--ink); color: var(--bone); font: 17px/1.75 "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif; font-variant-numeric: tabular-nums; text-wrap: pretty }
+body { margin: 0; overflow-x: clip; background: var(--ink); color: var(--bone); font: 17px/1.75 "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif; font-variant-numeric: tabular-nums } @supports not (font: -apple-system-body) { body { text-wrap: pretty } } /* Safari would narrow whole paragraphs to lengthen the last line */
 p, h1, h2, h3, dl, dd, ol, ul, figure, blockquote { margin: 0; padding: 0 } ol, ul { list-style: none }
 .nb { white-space: nowrap } .vh { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
 .red { background: var(--red); --bar: var(--ink) } .black { background: var(--ink) } .white { background: #fff; color: var(--ink); color-scheme: light }

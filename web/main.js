@@ -290,12 +290,12 @@ rows.onclick = e => {
   const got = [], others = rows.querySelectorAll(".redo"), word = btn.lastChild, [bar, count, small] = ["i", "b", "small"].map(q => li.querySelector(q)), was = [bar.style.width, count.textContent, small.textContent];
   const put = (w, n, t) => { bar.style.width = w; count.textContent = n; small.textContent = t; }, tally = () => { const r = A.score(BOOK, got, C); return [r, r.hits / BEST * 100 + "%", r.hits]; };
   busy = true; spare ??= new Runner(); li.classList.add("run"); word.textContent = "0%"; put(0, "…", "公元 2000 年"); for (const b of others) b.disabled = b !== btn;
-  const done = text => { busy = false; li.classList.remove("run"); word.textContent = text; for (const b of others) b.disabled = false; };
+  const done = text => { busy = false; li.classList.remove("run"); word.textContent = text; for (const b of others) b.disabled = false; setTimeout(() => { if (!li.classList.contains("run")) word.textContent = "重新算"; }, 4000); };
   spare.run({ days: -BACK, drop: k.drop, flags: k.flags, after: 365.25 * 2470 }, m => {
-    if (m.error) { put(...was); return done("没算成"); }
+    if (m.error) { spare.stop(); spare = null; put(...was); return done("没算成"); } // the next try gets a new worker
     got.push(...m.eclipses); word.textContent = Math.floor(m.part * 100) + "%"; li.style.setProperty("--p", m.part);
     if (!m.end) return m.t > sealed(BOOK.at(-1)) ? put(0, "…", yearName(Math.round(2000 + m.t / 365.25))) : put(...tally().slice(1), yearName(Math.round(2000 + m.t / 365.25))); // once in the book's own years the count goes up record by record
-    const [r, w, n] = tally(); put(w, n, k.key === "none" ? was[2] : slip(r.slip)); fate[k.key] = r.e; done(`${(m.ms / 1000).toFixed(1)} 秒`); setTimeout(() => { if (!li.classList.contains("run")) word.textContent = "重新算"; }, 4000); say(`${k.key === "none" ? "" : "拿掉"}${k.name}：对得上 ${r.hits} 条。`);
+    const [r, w, n] = tally(); put(w, n, k.key === "none" ? was[2] : slip(r.slip)); fate[k.key] = r.e; done(`${(m.ms / 1000).toFixed(1)} 秒`); say(`${k.key === "none" ? "" : "拿掉"}${k.name}：对得上 ${r.hits} 条。`);
     if (li.classList.contains("on")) take(k.key);
   });
 };
