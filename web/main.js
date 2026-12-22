@@ -235,7 +235,14 @@ function rate(ms) {
   $("lu2").textContent = whole ? "曲阜：既" : L.mag > 0 ? `曲阜：缺 ${Math.round(L.mag * 100)}%` : "曲阜：没有日食";
   if (earthBall) { earthBall.e = e; earthBall.lag = K.turnOf(dT); earthBall.dirty = true; }
 }
-$("rate").oninput = e => rate(+e.target.value);
+let ride = 0; // the page can drag the slider itself; a hand on it takes over
+$("rate").oninput = e => { ride++; rate(+e.target.value); };
+$("auto").onclick = () => {
+  const el = $("rate"), from = Math.abs(el.value - A.MS) < 0.06 ? 0 : +el.value, t0 = performance.now(), me = ++ride, put = v => { el.value = v; rate(v); };
+  $("earth").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: innerWidth < 900 ? "start" : "nearest" }); // on a phone the number and the slider sit below the globe
+  if (calm) return put(A.MS);
+  requestAnimationFrame(function go(now) { if (me !== ride) return; const u = clamp((now - t0) / 5200, 0, 1); put(from + (A.MS - from) * (1 - (1 - u) ** 2.4)); if (u < 1) requestAnimationFrame(go); });
+};
 stage($("earth"), {
   make() { earthBall = ball("earth", { lat: 34, lon: 76, fit: 0.985 }); earthBall?.drag(); rate(+$("rate").value); },
   draw() { if (earthBall?.dirty) { earthBall.render(); pin($("lu2"), earthBall, A.QUFU.lat, A.QUFU.lon); } },
@@ -243,14 +250,35 @@ stage($("earth"), {
 
 // ---------- take something away and run it all again
 const slip = h => h === null ? "那个月没有日食" : Math.abs(h) < 0.01 ? "几乎没变" : `${h > 0 ? "晚" : "早"} ${Math.abs(h) < 1 ? Math.round(Math.abs(h) * 60) + " 分钟" : Math.abs(h).toFixed(1) + " 小时"}`;
-const BEST = FACTS.without.none.hits, rows = $("cases"); let spare = null, busy = false;
-rows.innerHTML = CASES.filter(k => k.key !== "none").map(k => {
-  const w = FACTS.without[k.key];
-  return `<li id="c-${k.key}"><span>${k.name}</span><em><i style="width:${w.hits / BEST * 100}%"></i></em><b>${w.hits}</b><small>${slip(w.slip)}</small><button type="button" aria-label="拿掉${k.name}，重新算">重新算</button></li>`;
+const BEST = FACTS.without.none.hits, rows = $("cases"), REAL = FACTS.without.none.e, realLine = K.centreLine(REAL, K.deltaT(REAL.t, C), 0.05);
+const fate = Object.fromEntries(CASES.map(k => [k.key, FACTS.without[k.key].e])); // what becomes of the eclipse of 709 BC
+let altBall = null, spare = null, busy = false, slide = null, touched = false;
+rows.innerHTML = CASES.map(k => {
+  const w = FACTS.without[k.key], none = k.key === "none";
+  return `<li id="c-${k.key}"><button type="button" class="name" aria-pressed="false">${k.name}</button><em><i style="width:${w.hits / BEST * 100}%"></i></em><b>${w.hits}</b><small>${none ? "真正的那一次" : slip(w.slip)}</small><button type="button" class="redo" aria-label="${none ? "" : "拿掉"}${k.name}，重新算">重新算</button></li>`;
 }).join("");
+const wrap = a => a - Math.round(a / (2 * Math.PI)) * 2 * Math.PI;
+const wound = e => { const turn = (e.t - REAL.t) * K.SPIN * 2 * Math.PI; return { ...e, mu: [REAL.mu[0] + turn + wrap(e.mu[0] - REAL.mu[0] - turn), e.mu[1], e.mu[2]] }; }; // full turns kept, so a late shadow slides west all the way round
+const blend = (a, b, u) => Object.fromEntries(["x", "y", "d", "mu", "l1", "l2"].map(k => [k, a[k].map((v, i) => v + (b[k][i] - v) * u)]).concat([["f1", a.f1 + (b.f1 - a.f1) * u], ["f2", a.f2 + (b.f2 - a.f2) * u]]));
+function aim(e) { // look at the middle of the path, and halfway to Qufu if that is not too far
+  if (!e) return [34, 100];
+  const near = Math.min(1, 0.97 / Math.abs(e.gamma)), p = K.axisPoint({ ...e, x: e.x.map(v => v * near), y: e.y.map(v => v * near) }, K.deltaT(e.t, C), 0), r = Math.PI / 180;
+  const v = ([a, b]) => [Math.cos(a * r) * Math.cos(b * r), Math.cos(a * r) * Math.sin(b * r), Math.sin(a * r)], m = v(p), q = v([A.QUFU.lat, A.QUFU.lon]);
+  const s = m[0] * q[0] + m[1] * q[1] + m[2] * q[2] > -0.1 ? m.map((x, i) => x + q[i]) : m; return [clamp(Math.atan2(s[2], Math.hypot(s[0], s[1])) / r, -58, 58), Math.atan2(s[1], s[0]) / r];
+}
+function take(key) { // where the shadow of 709 BC falls without this
+  const k = CASES.find(k => k.key === key), e = fate[key], km = e && K.centreLine(e, 0, 0.5).length ? A.miss(e, C) : null;
+  for (const li of rows.children) { const on = li.id === "c-" + key; li.classList.toggle("on", on); li.firstChild.setAttribute("aria-pressed", on); }
+  $("went").innerHTML = `<b>${key === "none" ? "" : "拿掉"}${k.name}</b>${k.went}${km === null ? "" : km < 60 ? `${key === "none" ? "正好" : "照样"}盖住曲阜。` : `最近处离曲阜 ${num(Math.round(km / 10) * 10)} 公里。`}`;
+  if (!altBall) return;
+  altBall.lag = K.turnOf(K.deltaT(REAL.t, C)); altBall.turnTo(...aim(e), calm); const to = e && wound(e), from = altBall.e;
+  if (calm || !from) { altBall.e = to; altBall.show = 1; slide = null; } else slide = { from: altBall.show < 0.05 && to ? to : from, to: to ?? from, a: altBall.show, b: to ? 1 : 0, t0: performance.now() };
+}
 rows.onclick = e => {
-  const btn = e.target.closest("button"); if (!btn || busy) return;
-  const li = btn.parentNode, k = CASES.find(k => "c-" + k.key === li.id), got = [], others = rows.querySelectorAll("button");
+  const li = e.target.closest("li"), btn = e.target.closest(".redo"); if (!li) return;
+  const k = CASES.find(k => "c-" + k.key === li.id); touched = true; if (!li.classList.contains("on")) take(k.key);
+  if (!btn || busy) return;
+  const got = [], others = rows.querySelectorAll(".redo");
   busy = true; spare ??= new Runner(); li.classList.add("run"); btn.textContent = "0%"; for (const b of others) b.disabled = b !== btn;
   const done = text => { busy = false; li.classList.remove("run"); btn.textContent = text; for (const b of others) b.disabled = false; };
   spare.run({ days: -BACK, drop: k.drop, flags: k.flags, after: 365.25 * 2470 }, m => {
@@ -258,9 +286,24 @@ rows.onclick = e => {
     got.push(...m.eclipses); btn.textContent = Math.floor(m.part * 100) + "%"; li.style.setProperty("--p", m.part);
     if (!m.end) return;
     const r = A.score(BOOK, got, C); li.querySelector("i").style.width = r.hits / BEST * 100 + "%"; li.querySelector("b").textContent = r.hits;
-    li.querySelector("small").textContent = slip(r.slip); done(`${(m.ms / 1000).toFixed(1)} 秒`);
+    if (k.key !== "none") li.querySelector("small").textContent = slip(r.slip); fate[k.key] = r.e; done(`${(m.ms / 1000).toFixed(1)} 秒`);
+    if (li.classList.contains("on")) take(k.key);
   });
 };
+stage($("alter"), {
+  make() {
+    altBall = ball("alter", { lat: 47, lon: 96, fit: 0.985 }); altBall?.drag(); take(calm ? "jupiter" : "none");
+    if (!calm) new IntersectionObserver(([x], o) => { // first the real path, then Jupiter goes and the shadow with it
+      if (!x.isIntersecting) return; o.disconnect(); setTimeout(() => { if (!touched) take("jupiter"); }, 1300);
+    }, { threshold: 0.7 }).observe($("alter"));
+  },
+  draw(now) {
+    if (!altBall) return; altBall.ease(0.07);
+    if (slide) { const u = clamp((now - slide.t0) / 1500, 0, 1), k = u * u * (3 - 2 * u); altBall.e = blend(slide.from, slide.to, k); altBall.show = slide.a + (slide.b - slide.a) * k; altBall.dirty = true; if (u === 1) slide = null; }
+    if (!altBall.dirty) return; altBall.render(); pin($("lu3"), altBall, A.QUFU.lat, A.QUFU.lon);
+    let d = "", up = false; for (const p of realLine) { const q = altBall.project(p[0], p[1]); if (q.z < 0.02) { up = false; continue; } d += `${up ? "L" : "M"}${q.x.toFixed(1)} ${q.y.toFixed(1)}`; up = true; } $("trace").setAttribute("d", d);
+  },
+});
 
 // ---------- what the book left out: one small Sun per eclipse, further right the more was eaten
 const field = $("swarm"), SUNS = [...SEEN].sort((a, b) => a.mag - b.mag); let hot = -1;

@@ -58,12 +58,12 @@ export function visible(list, c, y0 = -721, y1 = -480) {
 }
 
 // The same check for a solar system with something missing: how many cyclical days still agree, and
-// how far (hours) the eclipse of 17 July 709 BC has slipped; null if none falls within ten days of it.
+// how far (hours) the eclipse of 17 July 709 BC has slipped and what became of it; null if none falls within ten days.
 export const T709 = -988885.9801;
 export function score(book, list, c) {
   const hits = book.filter(b => b.gz && check({ ...b, gi: ganzhiOf(b.gz) }, list, c).verdict === "match").length;
   const near = list.filter(e => Math.abs(e.t - T709) < 10).sort((a, b) => Math.abs(a.t - T709) - Math.abs(b.t - T709))[0];
-  return { hits, slip: near ? (near.t - T709) * 24 : null };
+  return { hits, slip: near ? (near.t - T709) * 24 : null, e: near ?? null };
 }
 
 export function kmBetween(a, b) {

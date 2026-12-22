@@ -73,6 +73,7 @@
       <h2><span>那天的黑影，</span><span>本该落在罗得岛</span></h2>
       <p>公元前 709 年 7 月 17 日，书上写着“日有食之，既”。既，是整个吃光了。可要是地球一直匀速地转，那条全食带会扫过英吉利海峡、罗得岛和阿拉伯，离曲阜最近也有 5800 公里。</p>
       <p>月亮没走错，错的是地球这口钟。潮水蹭着海底，像一只轻轻按着的刹车，让它越转越慢。拖动滑块，把影子送回曲阜。</p>
+      <p class="go"><button type="button" class="line" id="auto">替我拖</button></p>
     </div>
     <div class="stage"><canvas id="earth" role="img" aria-label="地球仪，公元前 709 年的全食带"></canvas><b class="pin" id="lu2">曲阜</b></div>
     <div class="dial">
@@ -95,9 +96,15 @@
 <section class="black" id="without">
   <div class="in">
     <h2><span>拿掉木星，</span><span>一条都对不上</span></h2>
-    <p class="lede">上面每一个日子，都要把所有的力一起算进去才准。下面每一行拿掉一样东西，其余不动，从 2000 年重新倒一遍，看那二十九条还剩几条对得上。右边的小字，是公元前 709 年那次日食因此早了或晚了多少。</p>
-    <ol class="cases" id="cases"></ol>
-    <p class="small">拿掉之后没有重新调整起点，所以这里比的是“少了它会差多少”。</p>
+    <p class="lede">上面每一个日子，都要把所有的力一起算进去才准。下面每一行拿掉一样东西，其余不动，从 2000 年重新倒一遍，看那二十九条还剩几条对得上，再看公元前 709 年那道影子会落到哪里。</p>
+    <div class="alter">
+      <figure class="fell">
+        <div class="stage"><canvas id="alter" role="img" aria-label="地球仪，少了一样东西之后公元前 709 年的全食带"></canvas><svg class="trace" aria-hidden="true"><path id="trace"/></svg><b class="pin" id="lu3">曲阜</b></div>
+        <figcaption id="went" aria-live="polite"></figcaption>
+      </figure>
+      <div class="list"><ol class="cases" id="cases"></ol></div>
+    </div>
+    <p class="small">早了或晚了多少，说的是公元前 709 年那次日食。虚线是影子真正走过的路。拿掉之后没有重新调整起点，所以这里比的是“少了它会差多少”。</p>
   </div>
 </section>
 

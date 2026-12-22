@@ -21,6 +21,7 @@ npm start
 | `web/sim.js`、`worker.js`、`runner.js` | 在后台线程里跑引擎，不行就在页面里跑。 |
 | `web/main.js` | 页面上的一切交互。 |
 | `web/book.js` | 事先算好的答案。页面打开时先显示它，再和现场算出的逐条比较。 |
+| `web/cases.js` | 可以从太阳系里拿掉的十样东西。 |
 
 改过 `engine.c` 或 `data/` 之后重新生成：
 
@@ -38,9 +39,9 @@ npm test
 | --- | --- | --- |
 | `nasa` | NASA《五千年日食典》，公元前 724 年到公元 3000 年 | 8,869 次一次不漏；多出一次（公元 50 年，半影只擦进地球约半公里）；时刻最多差 32 秒，γ 最多差 0.0004；三次临界情形的类型不同 |
 | `engine` | JPL DE441 | 月球黄经：前推 5 个世纪差 0.9″，倒回 27 个世纪差 57″，相当于日食早到不到两分钟 |
-| `places` | 瑞士星历（内置的 Moshier 理论），九个地点 | 1900 年以后各食相差 12 秒以内，食分差 0.0013；春秋时期差约 150 秒，来自两种月球理论的潮汐参数不同 |
+| `places` | 瑞士星历（内置的 Moshier 理论），九个地点 | 1900 年以后，初亏和复圆相差 12 秒以内，食甚 23 秒以内，食分差 0.0013 以内；春秋时期时刻差约 150 秒（最多 208 秒），食分差 0.007 以内，来自两种月球理论的潮汐参数不同 |
 | `bits-*` | 自己 | 两份 WebAssembly 倒退 4,972,879 步，月球坐标逐位相同 |
-| `book` | 页面上的文字 | 页面里的每个统计数字都由一次新的计算得出 |
+| `book` | 页面上的文字 | 页面里的统计数字都由一次新的计算得出；拿掉一样东西之后，影子确实经过文字里写的地方 |
 | `page*` | 真实浏览器 | 所有控件；320 到 768 像素宽；没有 WebGL、Worker 或 WebAssembly 时的表现 |
 
 ## 知道的局限
@@ -52,4 +53,4 @@ npm test
 
 ## 出处
 
-《春秋》经文：[Kanripo KR1e0001](https://github.com/kanripo/KR1e0001)，校以四库本和四部丛刊本，另与维基文库独立录文逐字比对。日食表：Fred Espenak、Jean Meeus，[Five Millennium Canon of Solar Eclipses](https://eclipse.gsfc.nasa.gov/SEpubs/5MCSE.html)，NASA/TP-2006-214141。起始状态：JPL DE441。地球自转：Stephenson、Morrison、Hohenkerk 2016；Morrison 等 2021。海岸线：Natural Earth（公有领域）。字体：思源宋体、朱雀仿宋，均为 SIL OFL，页面里只带用到的字。
+《春秋》经文：[Kanripo KR1e0001](https://github.com/kanripo/KR1e0001)，校以四库本和四部丛刊本，另与维基文库独立录文逐字比对。前人的对账：《梦溪笔谈》卷十八，[Kanripo KR3j0092](https://github.com/kanripo/KR3j0092)。日食表：Fred Espenak、Jean Meeus，[Five Millennium Canon of Solar Eclipses](https://eclipse.gsfc.nasa.gov/SEpubs/5MCSE.html)，NASA/TP-2006-214141。起始状态：JPL DE441。地球自转：Stephenson、Morrison、Hohenkerk 2016；Morrison 等 2021。海岸线：Natural Earth（公有领域）。字体：思源宋体、朱雀仿宋，均为 SIL OFL，页面里只带用到的字。

@@ -32,5 +32,5 @@ fs.writeFileSync(new URL("../web/book.js", import.meta.url), `// Written by tool
 export const BOOK = [\n${book.map(line).join(",\n")}\n];
 // every eclipse Qufu could see in those years; n is the record that mentions it, 0 if none does
 export const SEEN = [\n${missed.map(line).join(",\n")}\n];
-export const FACTS = ${JSON.stringify(facts, null, 1)};\n`);
-console.log(facts); console.log("total at Qufu:", seen.filter(s => s.L.central && s.L.total).map(s => s.date.y + " " + s.L.dur.toFixed(0) + "s").join(", "));
+export const FACTS = ${JSON.stringify(facts, null, 1).replace(/\[\s+([^\]{}]*?)\s+\]/g, (_, a) => `[${a.replace(/\s+/g, " ")}]`)};\n`);
+console.log({ ...facts, without: undefined }); console.log("total at Qufu:", seen.filter(s => s.L.central && s.L.total).map(s => s.date.y + " " + s.L.dur.toFixed(0) + "s").join(", "));

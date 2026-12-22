@@ -36,3 +36,14 @@ test("a fresh run gives the answers written on the page", async () => {
   const written = new Set(SEEN.filter(s => s.n).map(s => s.day.join())), share = (a, b) => { const g = seen.filter(s => s.L.mag >= a && s.L.mag < b); return `${g.filter(s => written.has([s.date.y, s.date.m, s.date.d].join())).length} / ${g.length}`; }; assert.equal(share(0, 0.25), "0 / 25"); assert.equal(share(0.9, 9), "6 / 8"); says("0 / 25"); says("6 / 8");
   assert.deepEqual(SEEN.filter(s => s.mag >= 0.9 && !s.n).map(s => 1 - s.day[0]), [653, 614]); says("653 年和 614 年");
 });
+
+test("without this or that: the shadow of 709 BC goes where the page says", () => {
+  const c = A.cOf(A.MS), at = { // places named in cases.js, each somewhere under or beside the path
+    none: [[40, -1], [52, 85], [46, 100], [35.6, 117]], bulge: [[25.5, -106], [31, -89], [10, -11]], tide: [[41, 76], [49, 96], [54, 115]], gr: [[52, -8], [36, 70], [31.5, 77], [15, 106]],
+    saturn: [[58.5, 88], [48, 130], [41, 141]], mercury: [[42.5, 124], [40.5, 127], [35, 135]], figure: [[39.2, 117.2], [37, 120.5]], mars: [[39, 119.5], [34.5, 127], [32.5, 131]], outer: [[35.6, 117]] };
+  for (const [key, places] of Object.entries(at)) { const e = FACTS.without[key].e, L = K.centreLine(e, K.deltaT(e.t, c), 0.01); for (const q of places) { const km = Math.min(...L.map(p => A.kmBetween(p, q))); assert.ok(km < 160, `${key}: ${Math.round(km)} km from ${q}`); } }
+  assert.equal(FACTS.without.jupiter.e, null); const v = FACTS.without.venus.e; assert.equal(v.type, "P"); assert.equal(K.centreLine(v, 0, 0.05).length, 0);
+  const bite = (lat, lon) => K.local(v, K.site(lat, lon), K.deltaT(v.t, c)).mag; let ground = 0, seas = 0;
+  assert.ok(bite(-52, -72) > 0.3 && bite(-45, -110) > 0.3, "Patagonia and the South Pacific"); assert.equal(bite(-15, -75), 0); assert.equal(bite(-80, 0), 0);
+  for (let lat = -88; lat < 90; lat += 4) for (let lon = -180; lon < 180; lon += 4) if (bite(lat, lon) > 0) lon > -140 && lon < -20 && lat < -18 && lat > -70 ? ground++ : seas++; assert.ok(ground > 200 && seas === 0, `inside ${ground}, outside ${seas}`);
+});
