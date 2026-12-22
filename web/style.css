@@ -15,7 +15,7 @@ h2 { font: 900 clamp(32px, 4.6vw, 52px)/1.15 var(--song); margin-bottom: .55em }
 h3 { font-size: 17px; margin-bottom: 10px }
 .lede, .two > div > p { max-width: 38em } .two > div > p + p { margin-top: .8em }
 .small { font-size: 14px; line-height: 1.65 }
-canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab } canvas:active { cursor: grabbing }
+canvas { display: block; width: 100%; height: 100%; touch-action: pan-y pinch-zoom; cursor: grab } canvas:active { cursor: grabbing }
 canvas.flat { background: radial-gradient(circle at 33% 26%, #4b3a36, #17100f 42%, #0b0706); border-radius: 50% }
 .stage { position: relative; aspect-ratio: 1; width: 100%; overflow: clip }
 .pin { position: absolute; font-size: 15px; line-height: 1; white-space: nowrap; pointer-events: none; padding-left: 13px; margin-top: -7px; text-shadow: 0 0 4px #17100f, 0 0 8px #17100f, 0 0 2px #17100f }
@@ -26,7 +26,8 @@ button, .btn, select { font: inherit; color: inherit; border: 0; background: non
 .btn { display: inline-flex; align-items: center; background: var(--ink); color: var(--bone); padding: 0 22px; text-decoration: none }
 .line { border: 1px solid; padding: 0 18px }
 .go { display: flex; flex-wrap: wrap; gap: 12px }
-:focus-visible { outline: 3px solid var(--bone); outline-offset: 3px } .white :focus-visible { outline-color: var(--red) }
+:focus-visible { outline: 3px solid var(--bone); outline-offset: 3px } .white :focus-visible { outline-color: var(--red) } :is(nav a, .tally button, .slips button):focus-visible { outline-offset: -3px } .slips [aria-pressed=true]:focus-visible { outline-color: var(--red) }
+@media (forced-colors: active) { mark, .slips [aria-pressed=true], .bars, .cases em, .film, input[type=range] { forced-color-adjust: none } .red { --bar: #fff } .cases em { background: #555 } }
 
 @media (hover: hover) { /* on touch screens a hover colour would stick after the tap */
   .line:hover, .btn:hover, .cases .redo:hover:enabled { background: var(--bone); color: var(--ink) } nav a:hover, .tally button:hover, .cases .name:hover { color: var(--hot) }
@@ -67,7 +68,7 @@ mark { display: inline-block; border: solid var(--hot); border-width: 2px 2.6px 
 li:nth-child(3n) mark { border-radius: 12px 16px 13px 15px / 23px 18px 24px 17px; transform: rotate(1.4deg) } li:nth-child(4n + 1) mark { border-width: 2.6px 1.8px 2.3px 1.8px }
 .slips [aria-pressed=true] mark { border-color: var(--red) } .pen :is(mark, ins, del, s) { transition-delay: calc(var(--i) * 45ms) }
 ins { text-decoration: none; color: var(--hot) } .slips [aria-pressed=true] ins { color: var(--red) }
-del, s { text-decoration: line-through 2px var(--hot) } .elsewhere mark { border-style: dotted }
+del, s { text-decoration: line-through; text-decoration-color: var(--hot); text-decoration-thickness: 2px } .elsewhere mark { border-style: dotted }
 :is(.wait, .pen:not(.open)) mark { border-color: transparent !important } :is(.wait, .pen:not(.open)) ins { opacity: 0 } :is(.wait, .pen:not(.open)) :is(del, s) { text-decoration-color: transparent }
 @media (min-width: 1180px) { .slips li { flex-basis: 0 } }
 .rec { display: grid; gap: 28px 32px; margin-top: 36px } .rec .txt { display: grid; gap: 12px; align-content: start }
@@ -82,7 +83,7 @@ blockquote { font: clamp(27px, 3vw, 34px)/1.4 var(--fang) } .verdict { font-weig
 @media (min-width: 900px) { .odds { grid-template-columns: 1fr 1.12fr } .odds > .small { grid-column: 1 / -1 } }
 
 /* sliders: a plain rail and a round thumb; the film strip has a frame instead */
-input[type=range] { -webkit-appearance: none; appearance: none; background: none; margin: 0; width: 100%; height: 44px; cursor: ew-resize; touch-action: pan-y }
+input[type=range] { -webkit-appearance: none; appearance: none; background: none; margin: 0; width: 100%; height: 44px; cursor: ew-resize; touch-action: pan-y pinch-zoom }
 input::-webkit-slider-runnable-track { height: 4px; background: var(--bar) } input::-moz-range-track { height: 4px; background: var(--bar) }
 input::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -14px; border-radius: 50%; background: var(--bone); border: 9px solid var(--bar) }
 input::-moz-range-thumb { box-sizing: border-box; width: 32px; height: 32px; border-radius: 50%; background: var(--bone); border: 9px solid var(--bar) }
@@ -91,7 +92,7 @@ input::-moz-range-thumb { box-sizing: border-box; width: 32px; height: 32px; bor
 .film:has(:disabled) { visibility: hidden }
 
 /* the Earth as a clock */
-.two { display: grid; gap: 28px } .dial label { font-size: 19px; display: block } .dial output { font: 900 36px/1 var(--song); display: inline-block; min-width: 2.1em; text-align: center }
+.two { display: grid; gap: 28px } @media (max-width: 899px) { .two > .stage { width: min(100%, 78svh); margin-inline: auto } } .dial label { font-size: 19px; display: block } .dial output { font: 900 36px/1 var(--song); display: inline-block; min-width: 2.1em; text-align: center }
 .bars { position: relative; margin: 0 16px; display: grid; gap: 2px } .bars i { position: relative; height: 4px; background: var(--bar) } .bars i.out { opacity: .28 }
 .bars u { position: absolute; inset-block: -4px; background: var(--bone) } .bars b { position: absolute; inset-block: -12px -4px; width: 2px; margin-left: -1px; background: var(--bar) }
 .ticks { position: relative; margin: 6px 16px 0; height: 22px; font-size: 14px } .ticks span { position: absolute; transform: translateX(-50%) }
@@ -122,7 +123,7 @@ input::-moz-range-thumb { box-sizing: border-box; width: 32px; height: 32px; bor
 /* not in the book */
 #swarm { display: block; width: 100%; margin-top: 36px; overflow: visible } #swarm circle { fill: #fff; stroke: #17100f; stroke-width: 1 } #swarm path { fill: #dcd6d2 }
 #swarm .yes circle { stroke: var(--red); fill: #fff } #swarm .yes path { fill: var(--red) } #swarm .hot circle { stroke-width: 3 } #swarm .ring { stroke: var(--red) }
-.ends { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px } #which { font-size: 16px; text-align: center; min-height: 3.3em } #swarm { touch-action: pan-y; cursor: crosshair }
+.ends { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px } #which { font-size: 16px; text-align: center; min-height: 3.3em } #swarm { touch-action: pan-y pinch-zoom; cursor: crosshair }
 .white dt, .white small { color: #5d4d47 }
 
 /* your sky */

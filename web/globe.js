@@ -87,8 +87,14 @@ export const LACQUER = { ball: "#17100f", land: "#2a1c19", line: "#f3ece4", ink:
 
 export class Globe {
   constructor(canvas, { colors = LACQUER, lat = 30, lon = 105, fit = 0.96, grid = 0.1, ink = false } = {}) {
-    this.cv = canvas; this.lat = lat; this.lon = lon; this.fit = fit; this.grid = grid; this.colors = colors;
-    this.e = null; this.lag = 0; this.t = -99; this.show = 1; this.dirty = true; this.dead = false;
+    this.cv = canvas; this.lat = lat; this.lon = lon; this.fit = fit; this.grid = grid; this.colors = colors; this.painted = ink;
+    this.e = null; this.lag = 0; this.t = -99; this.show = 1; this.setup(); if (this.dead) return;
+    // a phone may take the drawing surface away while the page is in the background; when it is given back, everything is made again
+    canvas.addEventListener("webglcontextlost", ev => { ev.preventDefault(); this.dead = true; canvas.classList.add("flat"); });
+    canvas.addEventListener("webglcontextrestored", () => { canvas.classList.remove("flat"); this.setup(); if (this.img) this.setLand(this.img); this.onback?.(); });
+  }
+  setup() {
+    const canvas = this.cv; this.dirty = true; this.dead = false;
     const gl = this.gl = canvas.getContext("webgl2", { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: "low-power" });
     if (!gl) { this.dead = true; return; }
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(o)); return o; };
@@ -104,16 +110,15 @@ export class Globe {
       return t;
     };
     this.land = tex(1, 1, new Uint8Array([0, 0, 0, 255]));
-    if (ink) {
+    if (this.painted) {
       const target = (w, h) => { const t = tex(w, h, null), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return { t, f, w, h }; };
       this.ink = target(2048, 1024); this.fresh = target(2048, 1024); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       this.sp = prog(SVS, SFS); this.fp = prog(VS, FFS); this.sb = gl.createBuffer();
     } else { const z = tex(1, 1, new Uint8Array(4)); this.ink = this.fresh = { t: z }; }
-    canvas.addEventListener("webglcontextlost", ev => { ev.preventDefault(); this.dead = true; });
   }
 
   setLand(img) {
-    if (this.dead) return; const gl = this.gl;
+    this.img = img; if (this.dead) return; const gl = this.gl;
     gl.bindTexture(gl.TEXTURE_2D, this.land); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, img); this.dirty = true;
   }
@@ -172,8 +177,8 @@ export class Globe {
     if (r2 > 1) return null; const n = [px, py, Math.sqrt(1 - r2)], M = this.matrix(), g = [0, 1, 2].map(k => n[0] * M[0][k] + n[1] * M[1][k] + n[2] * M[2][k]);
     return [Math.asin(g[2]) * 180 / Math.PI, Math.atan2(g[1], g[0]) * 180 / Math.PI];
   }
-  render() {
-    if (this.dead) return; const [w, h] = this.size(); if (!w || !h || !this.dirty) return; this.dirty = false;
+  render() { // draws if anything has changed, and once more after that, because WebKit can lose a picture that is drawn only once; true if it drew
+    if (this.dead) return false; const [w, h] = this.size(); if (!w || !h || !(this.dirty || this.again)) return false; this.again = this.dirty; this.dirty = false;
     const gl = this.gl, u = this.u, C = this.colors, e = this.e, M = this.matrix();
     gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(this.pg);
     gl.uniform2f(u.uC, w / 2, h / 2); gl.uniform1f(u.uR, this.R); gl.uniform1f(u.uPx, this.dpr);
@@ -187,7 +192,7 @@ export class Globe {
     [this.land, this.ink.t, this.fresh.t].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i([u.uLand, u.uInk, u.uFresh][i], i); });
     gl.activeTexture(gl.TEXTURE0);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.quad); const p = gl.getAttribLocation(this.pg, "p"); gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.drawArrays(gl.TRIANGLES, 0, 3); return true;
   }
 
   // drag to turn, one finger or the main button at a time; a click without movement calls onpick(lat, lon)

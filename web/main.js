@@ -34,7 +34,7 @@ const sun = (face = [3, 0, 1]) => `<svg class="face" viewBox="-1.15 -1.15 2.3 2.
 const stages = new Map();
 const near = new IntersectionObserver(list => {
   for (const x of list) { const s = stages.get(x.target); s.on = x.isIntersecting; if (s.on && !s.made) { s.made = true; s.make?.(); } }
-}, { rootMargin: "240px" });
+}, { root: document, rootMargin: "240px" }); // without a root the margin would not count inside a frame
 const stage = (el, s) => { stages.set(el, s); near.observe(el); };
 const land = new Image(); land.crossOrigin = "anonymous"; land.src = new URL("./land.png", import.meta.url).href;
 const landed = land.decode().catch(() => null);
@@ -62,14 +62,14 @@ function eraStrip(el, from, to, extra = "") {
 }
 
 // ---------- the long way back
-const found = [], paint = [], lane = new Runner();     // this run
+const found = [], paint = [], dry = [], lane = new Runner(); // this run: its eclipses, strokes to paint and strokes painted
 const all = [];                                        // every eclipse from 723 BC to AD 3000, once known
 const trip = { at: 2000, shown: 2000, steps: 0, end: false, first: true, wet: 0, glow: [] };
 let sunBall = null, broken = false;
 eraStrip($("eras"), -722, 2000, "<b></b>");
 
 function rewind() {
-  found.length = paint.length = 0; sunBall?.wipe();
+  found.length = paint.length = dry.length = 0; sunBall?.wipe();
   Object.assign(trip, { at: 2000, shown: 2000, end: false, wet: 0, glow: [], told: "" });
   lane.run({ days: -BACK, strokes: true }, m => {
     if (m.error) return trip.first ? refuse() : null;
@@ -78,16 +78,20 @@ function rewind() {
     if (!m.end) return;
     trip.end = true; trip.ms = m.ms;
     if (trip.first) { trip.first = false; arrive(m); }
-    trip.glow = BOOK.map(b => live.get(b.n).hit).filter(Boolean).map(h => stroke(h.e, h.dT, 0.62, 0.015)).filter(Boolean);
+    trip.glow = shining();
   });
 }
+const shining = () => BOOK.map(b => live.get(b.n).hit).filter(Boolean).map(h => stroke(h.e, h.dT, 0.62, 0.015)).filter(Boolean); // the shadows the chronicle speaks of
 function refuse() { // no engine: keep the results worked out beforehand and say so
   broken = true; for (const b of BOOK) mark(b, b.verdict); show(at.n, true);
   $("found").textContent = "你的浏览器没能运行计算程序。下面的对账是事先算好的。"; $("times").textContent = "";
   $("agree").textContent = "三十七条的结果是事先算好的，这次没能在你的设备上重算。"; $("print").textContent = "没有算成"; place();
 }
-stage($("sun"), {
-  make() { sunBall = ball("sun", { ink: true, lat: 22, lon: 105, fit: 0.985 }); sunBall?.drag({ onturn: () => { trip.held = true; } }); },
+stage($("top"), { // the whole first screen: on a phone the year goes on counting when the globe has scrolled away
+  make() {
+    sunBall = ball("sun", { ink: true, lat: 22, lon: 105, fit: 0.985 }); if (!sunBall) return;
+    sunBall.drag({ onturn: () => { trip.held = true; } }); sunBall.onback = () => { paint.unshift(...dry.splice(0)); if (trip.end) trip.glow = shining(); };
+  },
   draw() {
     trip.shown += (trip.at - trip.shown) * (trip.end ? 0.2 : 0.35); if (Math.abs(trip.at - trip.shown) < 0.6) trip.shown = trip.at;
     const y = Math.round(trip.shown), over = trip.end && trip.shown === trip.at, told = y + "|" + over;
@@ -97,7 +101,7 @@ stage($("sun"), {
       if (!broken) $("found").textContent = over ? `倒完了：${Math.round(trip.steps / 1e4)} 万步，遇到 ${num(found.length)} 次日食，用了 ${(trip.ms / 1000).toFixed(1)} 秒。${sunBall ? "球上每一道线，是一次日食的影子扫过的路；亮着的，是《春秋》写到的。" : ""}` : `已经倒了 ${num(trip.steps)} 步，每步五分之一天，遇到 ${num(found.length)} 次日食。`;
     }
     if (!sunBall) return;
-    if (paint.length && !(calm && !trip.end)) { sunBall.paint(paint.splice(0), calm || trip.end ? 0 : 7); trip.wet = 40; }
+    if (paint.length && !(calm && !trip.end)) { const some = paint.splice(0, 500); dry.push(...some); sunBall.paint(some, calm || trip.end ? 0 : 7); trip.wet = 40; } // not all at once: after a while in the background thousands may be waiting
     if (trip.wet > 0) { sunBall.fade(0.05); trip.wet--; }
     else if (over && trip.glow.length) sunBall.light(trip.glow.splice(0, calm ? 99 : 1)); // the chronicle's own shadows, one by one
     if (!trip.held && !calm && !over) { sunBall.lon = ((105 - 500 * clamp((trip.shown + 722) / 2722, 0, 1) + 900) % 360) - 180; sunBall.dirty = true; }
@@ -108,13 +112,15 @@ $("again").onclick = rewind;
 
 // ---------- the book, one column per record, corrected in red
 const live = new Map(), slips = $("slips"); // live: record -> result computed on this machine
+const VERDICT = { match: "日子对上了", restored: "书上漏了日子，算出来补上", offday: "差一天", elsewhere: "日子对，曲阜看不见", none: "曲阜那时没有日食" };
+const say = text => { $("say").textContent = text; }; // for screen readers
 const inked = b => {
   if (b.verdict === "none") return `<s>${b.text}</s>`;
   if (b.verdict === "offday") return b.text.replace(b.gz, `<del>${b.gz}</del><ins>${b.on}</ins>`);
   if (b.verdict === "restored") return b.text.replace("月", `月<ins>${b.on}</ins>`);
   return b.text.replace(b.gz, `<mark>${b.gz}</mark>`);
 };
-slips.innerHTML = BOOK.map((b, i) => `<li style="--i:${i}"><button type="button" id="r${b.n}" class="wait ${b.verdict}" aria-pressed="false">${sun(b.face)}<b>${b.bc}</b><span><i>${reign(b)}</i>${inked(b)}</span></button></li>`).join("");
+slips.innerHTML = BOOK.map((b, i) => `<li style="--i:${i}"><button type="button" id="r${b.n}" class="wait ${b.verdict}" aria-pressed="false" aria-label="${reign(b)}，公元前 ${b.bc} 年，${b.text}${VERDICT[b.verdict]}">${sun(b.face)}<b>${b.bc}</b><span><i>${reign(b)}</i>${inked(b)}</span></button></li>`).join("");
 const mark = (b, verdict) => { const c = $("r" + b.n).classList; c.remove("wait"); if (verdict !== b.verdict) c.add("differs"); };
 const opened = new IntersectionObserver(([x]) => { // the red pen starts when the strip comes into view
   if (!x.isIntersecting) return; opened.disconnect(); slips.classList.add("open"); setTimeout(() => slips.classList.remove("pen"), 2600);
@@ -142,12 +148,11 @@ function arrive(m) { // the first run has reached 723 BC
 const at = { n: 2, t: 0, from: 0, peak: 0, to: 0, play: 0 }; let whereBall = null;
 const timeAt = u => u < 0.5 ? at.from + (at.peak - at.from) * u * 2 : at.peak + (at.to - at.peak) * (u * 2 - 1); // the deepest moment sits in the middle of the strip
 const placeOf = t => t < at.peak ? (t - at.from) / (at.peak - at.from) / 2 : 0.5 + (t - at.peak) / (at.to - at.peak) / 2;
-const VERDICT = { match: "日子对上了", restored: "书上漏了日子，算出来补上", offday: "差一天", elsewhere: "日子对，曲阜看不见", none: "曲阜那时没有日食" };
 const KIND = { T: "亮带里看到的是日全食，太阳整个被遮住。", A: "亮带里看到的是日环食，太阳只剩一圈光边。", H: "亮带里有的地方是日全食，有的地方是日环食。", P: "这一次，哪里都看不到全食。" };
 const WAIT = () => broken ? "影子的位置要现场算，你的浏览器算不了。" : "正在往回倒，还没到这一年。";
 function show(n, quiet) {
   const b = BOOK[n - 1], q = live.get(n), h = q?.hit, rows = []; at.n = n;
-  for (const x of slips.querySelectorAll("button")) x.setAttribute("aria-pressed", x.id === "r" + n);
+  for (const x of slips.querySelectorAll("button")) { const on = x.id === "r" + n; x.setAttribute("aria-pressed", on); x.tabIndex = on ? 0 : -1; } // one stop for the Tab key, then the arrow keys
   $("who").textContent = `${reign(b)}，公元前 ${b.bc} 年`; $("text").textContent = b.text; $("verdict").textContent = VERDICT[b.verdict];
   $("note").textContent = b.note; $("note").hidden = !b.note;
   if (b.day) {
@@ -198,7 +203,7 @@ stage($("sky"), {
 });
 stage($("where"), {
   make() { whereBall = ball("where", { lat: 30, lon: 112, fit: 0.96 }); if (whereBall) { whereBall.drag(); whereBall.e = at.e; whereBall.lag = K.turnOf(at.dT); whereBall.t = at.seen ? at.t : -99; } },
-  draw() { if (whereBall?.dirty) { whereBall.render(); pin($("lu"), whereBall, A.QUFU.lat, A.QUFU.lon); } },
+  draw() { if (whereBall?.render()) pin($("lu"), whereBall, A.QUFU.lat, A.QUFU.lon); },
 });
 $("when").oninput = e => { if (!at.seen) return; at.play = 0; at.t = timeAt(e.target.value / 1000); moment(); };
 
@@ -212,7 +217,7 @@ function only(kind) { // dim everything that is not of this kind
   for (const b of BOOK) $("r" + b.n).classList.toggle("dim", !!kind && b.verdict !== kind);
 }
 const step = d => { only(null); show((at.n - 1 + d + 37) % 37 + 1); centre(at.n); };
-$("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
+const read = d => { step(d); say($("r" + at.n).getAttribute("aria-label")); }; $("prev").onclick = () => read(-1); $("next").onclick = () => read(1);
 slips.onclick = e => { const b = e.target.closest("button"); if (b) show(+b.id.slice(1)); };
 slips.onkeydown = e => { const d = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (d) { e.preventDefault(); step(d); $("r" + at.n).focus({ preventScroll: true }); } };
 $("old").onclick = () => { only(null); show(4); centre(4); $("who").scrollIntoView({ behavior: calm ? "auto" : "smooth" }); };
@@ -227,13 +232,14 @@ const TOP = 3.4, pct = ms => ms / TOP * 100 + "%", RANGES = BOOK.filter(b => b.r
 $("bars").innerHTML = RANGES.map(b => `<i title="${reign(b)}：${b.range.map(v => v.toFixed(2)).join(" 到 ")}" style="left:${pct(b.range[0])};width:${pct(b.range[1] - b.range[0])}"></i>`).join("")
   + `<u style="left:${pct(FACTS.whole[0])};width:${pct(FACTS.whole[1] - FACTS.whole[0])}"></u><b></b>`;
 function rate(ms) {
-  $("ms").textContent = ms.toFixed(2); $("rate").setAttribute("aria-valuetext", ms.toFixed(2) + " 毫秒"); $("bars").lastChild.style.left = pct(ms); let ok = 0;
+  $("ms").textContent = ms.toFixed(2); $("bars").lastChild.style.left = pct(ms); let ok = 0;
   RANGES.forEach((b, i) => { const yes = ms >= b.range[0] && ms <= b.range[1]; ok += yes; $("bars").children[i].className = yes ? "" : "out"; });
   $("agrees").textContent = ok === RANGES.length ? `${RANGES.length} 条都看得见` : `${RANGES.length} 条里 ${ok} 条看得见`;
   const e = live.get(2)?.hit?.e ?? REAL; // until the run gets there, the one stored with the page
   const c = A.cOf(ms), dT = K.deltaT(e.t, c), L = K.local(e, A.Q, dT), whole = L.central && L.total;
   $("shadow").classList.toggle("whole", whole); // the section goes dark with the city
   $("miss").textContent = whole ? `曲阜全黑，${span(L.dur)}` : `全食带离曲阜 ${num(Math.round(A.miss(e, c) / 10) * 10)} 公里`;
+  $("rate").setAttribute("aria-valuetext", `${ms.toFixed(2)} 毫秒，${$("miss").textContent}，${$("agrees").textContent}`);
   $("lu2").textContent = whole ? "曲阜：既" : L.mag > 0 ? `曲阜：缺 ${cut(L.mag)}` : "曲阜：没有日食";
   if (earthBall) { earthBall.e = e; earthBall.lag = K.turnOf(dT); earthBall.dirty = true; }
 }
@@ -247,7 +253,7 @@ $("auto").onclick = () => {
 };
 stage($("earth"), {
   make() { earthBall = ball("earth", { lat: 34, lon: 76, fit: 0.985 }); earthBall?.drag(); rate(+$("rate").value); },
-  draw() { if (earthBall?.dirty) { earthBall.render(); pin($("lu2"), earthBall, A.QUFU.lat, A.QUFU.lon); } },
+  draw() { if (earthBall?.render()) pin($("lu2"), earthBall, A.QUFU.lat, A.QUFU.lon); },
 });
 
 // ---------- take something away and run it all again
@@ -257,7 +263,7 @@ const fate = Object.fromEntries(CASES.map(k => [k.key, FACTS.without[k.key].e]))
 let altBall = null, spare = null, busy = false, slide = null, touched = false;
 rows.innerHTML = CASES.map(k => {
   const w = FACTS.without[k.key], none = k.key === "none";
-  return `<li id="c-${k.key}"><button type="button" class="name" aria-pressed="false">${k.name}</button><em><i style="width:${w.hits / BEST * 100}%"></i></em><b>${w.hits}</b><small>${none ? "真正的那一次" : slip(w.slip)}</small><button type="button" class="redo" aria-label="${none ? "" : "拿掉"}${k.name}，重新算">重新算</button></li>`;
+  return `<li id="c-${k.key}"><button type="button" class="name" aria-pressed="false">${k.name}</button><em><i style="width:${w.hits / BEST * 100}%"></i></em><b>${w.hits}</b><small>${none ? "真正的那一次" : slip(w.slip)}</small><button type="button" class="redo"><span class="vh">${none ? "" : "拿掉"}${k.name}，</span><span>重新算</span></button></li>`;
 }).join("");
 const wrap = a => a - Math.round(a / (2 * Math.PI)) * 2 * Math.PI;
 const wound = e => { const turn = (e.t - REAL.t) * K.SPIN * 2 * Math.PI; return { ...e, mu: [REAL.mu[0] + turn + wrap(e.mu[0] - REAL.mu[0] - turn), e.mu[1], e.mu[2]] }; }; // full turns kept, so a late shadow slides west all the way round
@@ -280,15 +286,15 @@ rows.onclick = e => {
   const li = e.target.closest("li"), btn = e.target.closest(".redo"); if (!li) return;
   const k = CASES.find(k => "c-" + k.key === li.id); touched = true; if (!li.classList.contains("on")) take(k.key);
   if (!btn || busy) return;
-  const got = [], others = rows.querySelectorAll(".redo");
-  busy = true; spare ??= new Runner(); li.classList.add("run"); btn.textContent = "0%"; for (const b of others) b.disabled = b !== btn;
-  const done = text => { busy = false; li.classList.remove("run"); btn.textContent = text; for (const b of others) b.disabled = false; };
+  const got = [], others = rows.querySelectorAll(".redo"), word = btn.lastChild;
+  busy = true; spare ??= new Runner(); li.classList.add("run"); word.textContent = "0%"; for (const b of others) b.disabled = b !== btn;
+  const done = text => { busy = false; li.classList.remove("run"); word.textContent = text; for (const b of others) b.disabled = false; };
   spare.run({ days: -BACK, drop: k.drop, flags: k.flags, after: 365.25 * 2470 }, m => {
     if (m.error) return done("没算成");
-    got.push(...m.eclipses); btn.textContent = Math.floor(m.part * 100) + "%"; li.style.setProperty("--p", m.part);
+    got.push(...m.eclipses); word.textContent = Math.floor(m.part * 100) + "%"; li.style.setProperty("--p", m.part);
     if (!m.end) return;
     const r = A.score(BOOK, got, C); li.querySelector("i").style.width = r.hits / BEST * 100 + "%"; li.querySelector("b").textContent = r.hits;
-    if (k.key !== "none") li.querySelector("small").textContent = slip(r.slip); fate[k.key] = r.e; done(`${(m.ms / 1000).toFixed(1)} 秒`);
+    if (k.key !== "none") li.querySelector("small").textContent = slip(r.slip); fate[k.key] = r.e; done(`${(m.ms / 1000).toFixed(1)} 秒`); say(`${k.key === "none" ? "" : "拿掉"}${k.name}：对得上 ${r.hits} 条。`);
     if (li.classList.contains("on")) take(k.key);
   });
 };
@@ -302,7 +308,7 @@ stage($("alter"), {
   draw(now) {
     if (!altBall) return; altBall.ease(0.07);
     if (slide) { const u = clamp((now - slide.t0) / 1500, 0, 1), k = u * u * (3 - 2 * u); altBall.e = blend(slide.from, slide.to, k); altBall.show = slide.a + (slide.b - slide.a) * k; altBall.dirty = true; if (u === 1) slide = null; }
-    if (!altBall.dirty) return; altBall.render(); pin($("lu3"), altBall, A.QUFU.lat, A.QUFU.lon);
+    if (!altBall.render()) return; pin($("lu3"), altBall, A.QUFU.lat, A.QUFU.lon);
     let d = "", up = false; for (const p of realLine) { const q = altBall.project(p[0], p[1]); if (q.z < 0.02) { up = false; continue; } d += `${up ? "L" : "M"}${q.x.toFixed(1)} ${q.y.toFixed(1)}`; up = true; } $("trace").setAttribute("d", d);
   },
 });
@@ -322,7 +328,7 @@ function swarm() {
   field.innerHTML = SUNS.map((s, i) => `<g class="${s.n ? "yes" : "no"}${i === hot ? " hot" : ""}"><circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${r}"/>${gone(s.face) ? "" : disc(s.face, r * 0.86, s.x, s.y)}</g>`).join("");
 }
 const resized = new ResizeObserver(swarm); resized.observe(field);
-function tell(i) { if (i === hot || i < 0) return; field.children[hot]?.classList.remove("hot"); hot = i; field.children[i].classList.add("hot"); $("which").textContent = about(SUNS[i]); }
+function tell(i) { if (i === hot || i < 0) return; field.children[hot]?.classList.remove("hot"); hot = i; field.children[i].classList.add("hot"); $("which").textContent = about(SUNS[i]); field.setAttribute("aria-valuenow", i + 1); field.setAttribute("aria-valuetext", about(SUNS[i])); }
 field.onpointermove = field.onpointerdown = e => { // small targets, so take the nearest one
   const b = field.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = -1, d = 900;
   SUNS.forEach((s, i) => { const q = (s.x - x) ** 2 + (s.y - y) ** 2; if (q < d) { d = q; best = i; } }); tell(best);
@@ -344,7 +350,7 @@ function civil(x, shift = 0) { // local day and hour, `shift` hours after the de
   const d = ut + here.lon / 360 + 0.5, c = K.calendar(Math.floor(d)); return { day: [c.y, c.m, c.d], hour: d % 1 * 24 };
 }
 function place() {
-  if (youBall) { youBall.turnTo(clamp(here.lat - 6, -60, 60), here.lon, calm); $("spot").textContent = here.name; }
+  $("spot").textContent = here.name; youBall?.turnTo(clamp(here.lat - 6, -60, 60), here.lon, calm);
   if (broken) { $("turnNext").textContent = $("turnLast").textContent = "这一节要现场算，你的浏览器算不了"; return; }
   if (trip.first) return; // still on the way back
   const s = K.site(here.lat, here.lon), seen = all.map(e => { const dT = known(e.t); return { e, dT, L: K.local(e, s, dT) }; }).filter(x => x.L.mag >= 0.01).sort((a, b) => a.e.t - b.e.t);
@@ -366,9 +372,9 @@ stage($("you"), {
     youBall = ball("you", { lat: 30, lon: 105, fit: 0.985 });
     youBall?.drag({ onpick(lat, lon) { Object.assign(here, { name: "这里", lat, lon, zone: null }); $("city").value = "?"; place(); } }); place();
   },
-  draw() { if (!youBall) return; youBall.ease(0.14); if (youBall.dirty) { youBall.render(); pin($("spot"), youBall, here.lat, here.lon); } },
+  draw() { if (!youBall) return; youBall.ease(0.14); if (youBall.render()) pin($("spot"), youBall, here.lat, here.lon); },
 });
-$("city").onchange = e => { const c = Object.values(CITIES).flat().find(c => c[0] === e.target.value); if (c) { [here.name, here.lat, here.lon, here.zone] = c; place(); } };
+$("city").onchange = e => { const c = Object.values(CITIES).flat().find(c => c[0] === e.target.value); if (c) { [here.name, here.lat, here.lon, here.zone] = c; place(); say(`${here.name}，下一次日全食：${$("turnNext").textContent}。上一次：${$("turnLast").textContent}。`); } };
 
-show(2); rate(0); swarm(); eraStrip($("dark"), -722, 3000); rewind();
+show(2); rate(+$("rate").value); swarm(); eraStrip($("dark"), -722, 3000); rewind();
 requestAnimationFrame(function loop(now) { for (const s of stages.values()) if (s.on) s.draw?.(now); requestAnimationFrame(loop); });

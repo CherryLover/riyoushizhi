@@ -53,7 +53,7 @@
       <figcaption id="clock" aria-live="off"></figcaption>
     </figure>
     <figure class="path">
-      <div class="stage"><canvas id="where" role="img" aria-label="地球仪，可以拖动"></canvas><b class="pin" id="lu">曲阜</b></div>
+      <div class="stage"><canvas id="where" role="img" aria-label="地球仪，可以拖动"></canvas><b class="pin" id="lu" hidden>曲阜</b></div>
       <figcaption id="path"></figcaption>
     </figure>
   </div>
@@ -76,9 +76,9 @@
       <p>月亮没走错：它每年离地球远 3.8 厘米，激光量得出来，这里已经算进去了。错的是地球这口钟。潮水蹭着海底，像一只轻轻按着的刹车，让它越转越慢。拖动滑块，把影子送回曲阜。</p>
       <p class="go"><button type="button" class="line" id="auto">替我拖</button></p>
     </div>
-    <div class="stage"><canvas id="earth" role="img" aria-label="地球仪，公元前 709 年的全食带"></canvas><b class="pin" id="lu2">曲阜</b></div>
+    <div class="stage"><canvas id="earth" role="img" aria-label="地球仪，公元前 709 年的全食带"></canvas><b class="pin" id="lu2" hidden>曲阜</b></div>
     <div class="dial">
-      <label for="rate">每过一百年，一天变长 <output id="ms" for="rate">0.00</output> 毫秒</label>
+      <label for="rate">每过一百年，一天变长 <output id="ms" for="rate" aria-live="off">0.00</output> 毫秒</label>
       <input type="range" id="rate" min="0" max="3.4" step="0.01" value="0">
       <div class="bars" id="bars" aria-hidden="true"></div>
       <div class="ticks" aria-hidden="true"><span style="left:0%">0</span><span style="left:29.41%">1</span><span style="left:58.82%">2</span><span style="left:88.24%">3</span></div>
@@ -100,7 +100,7 @@
     <p class="lede">上面那些日子，是许多力加在一起算出来的。下面每一行拿掉一样东西，其余不动，从 2000 年重新倒一遍，看那二十九条还剩几条对得上，再看公元前 709 年那道影子会落到哪里。有的少了就全错，有的少了也看不出来。</p>
     <div class="alter">
       <figure class="fell">
-        <div class="stage"><canvas id="alter" role="img" aria-label="地球仪，少了一样东西之后公元前 709 年的全食带"></canvas><svg class="trace" aria-hidden="true"><path id="trace"/></svg><b class="pin" id="lu3">曲阜</b></div>
+        <div class="stage"><canvas id="alter" role="img" aria-label="地球仪，少了一样东西之后公元前 709 年的全食带"></canvas><svg class="trace" aria-hidden="true"><path id="trace"/></svg><b class="pin" id="lu3" hidden>曲阜</b></div>
         <figcaption id="went" aria-live="polite"></figcaption>
       </figure>
       <div class="list"><ol class="cases" id="cases"></ol></div>
@@ -118,8 +118,8 @@
   <div class="in">
     <h2><span>另外六十四次日食，</span><span>书上没有</span></h2>
     <p class="lede">《春秋》写了二百四十二年。这些年里，只要天晴，曲阜一共能看到 96 次日食，最浅的只缺百分之三。书上记了 32 次；第三十三次曲阜看不见，不算在内。每个小太阳是那天缺得最厉害时的样子，越往右缺得越多。红的记了，灰的没记。</p>
-    <svg id="swarm" role="img" tabindex="0" aria-label="九十六次日食，按缺得多少排开，红色的见于《春秋》"></svg>
-    <p class="small ends"><span>只缺一点</span><span id="which" aria-live="polite">点一个太阳看看是哪天</span><span>整个吃光</span></p>
+    <svg id="swarm" role="slider" tabindex="0" aria-valuemin="1" aria-valuemax="96" aria-valuenow="1" aria-valuetext="按左右键，一次一次看" aria-label="九十六次日食，按缺得多少排开，红色的见于《春秋》"></svg>
+    <p class="small ends"><span>只缺一点</span><span id="which">点一个太阳看看是哪天</span><span>整个吃光</span></p>
     <div class="figs">
       <div><b>0 / 25</b><p>缺口不到四分之一的有 25 次，一次也没记。多半没有人发觉。</p></div>
       <div><b>6 / 8</b><p>缺口过九成的有 8 次，记了 6 次。天光明显变淡，比浅食容易察觉；真正全黑的只有两次。</p></div>
@@ -138,7 +138,7 @@
       <h3>接下来四次能看到的日食</h3>
       <ul class="soon" id="soon"></ul>
     </div>
-    <div class="stage"><canvas id="you" role="img" aria-label="地球仪，点一下换地方"></canvas><b class="pin" id="spot">北京</b></div>
+    <div class="stage"><canvas id="you" role="img" aria-label="地球仪，点一下换地方"></canvas><b class="pin" id="spot" hidden>北京</b></div>
     <div class="wide">
       <p id="times">正在往后算到公元 3000 年。</p>
       <div class="eras long" id="dark" aria-hidden="true"></div>
@@ -188,6 +188,7 @@
   </div>
 </section>
 </main>
+<p class="vh" role="status" id="say"></p>
 <script type="module" src="main.js"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
