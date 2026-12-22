@@ -167,7 +167,7 @@ function show(n, quiet) {
   $("facts").innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
 
   at.e = h?.e ?? null; at.dT = h?.dT ?? 0; at.seen = !!h && h.L.mag > 0; at.play = 0;
-  $("when").disabled = !at.seen; $("phases").innerHTML = `<i>${sun()}</i>`.repeat(9);
+  $("when").disabled = !at.seen; $("phases").innerHTML = `<i class="${q ? "" : "down"}">${sun()}</i>`.repeat(9); // nine whole Suns are an answer; pale ones are still to come
   if (at.seen) {
     [at.from, at.to] = K.contacts(h.e, A.Q, h.dT, h.L); at.peak = h.L.t;
     $("phases").innerHTML = Array.from({ length: 9 }, (_, i) => {
