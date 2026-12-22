@@ -37,12 +37,12 @@ const near = new IntersectionObserver(list => {
 }, { root: document, rootMargin: "240px" }); // without a root the margin would not count inside a frame
 const stage = (el, s) => { stages.set(el, s); near.observe(el); };
 const land = new Image(); land.crossOrigin = "anonymous"; land.src = new URL("./land.png", import.meta.url).href;
-const landed = land.decode().catch(() => null);
+const landed = land.decode().catch(() => null); let bare = false; // true where no globe can be drawn
 
 function ball(id, options) { // null where WebGL2 is missing; the page then shows a plain disc
   const cv = $(id); let g = null;
   try { g = new Globe(cv, options); if (g.dead) g = null; } catch (err) { console.warn(err); }
-  if (!g) { cv.classList.add("flat"); return null; }
+  if (!g) { bare = true; cv.classList.add("flat"); return null; }
   landed.then(() => land.naturalWidth && g.setLand(land)); return g;
 }
 function pin(el, g, lat, lon) {
@@ -178,7 +178,7 @@ function show(n, quiet) {
   }
   moment();
   if (whereBall) { whereBall.e = at.e; whereBall.lag = K.turnOf(at.dT); whereBall.dirty = true; }
-  $("path").textContent = at.seen ? `月亮影子扫过的地方，越红缺得越多。${KIND[at.e.type]}细线圈住的，是此刻正看到日食的地方。` : at.e ? "月亮的影子从南边过去，没有碰到曲阜。"
+  $("path").textContent = bare ? "你的浏览器画不出地球仪，看不到影子走过的路。" : at.seen ? `月亮影子扫过的地方，越红缺得越多。${KIND[at.e.type]}细线圈住的，是此刻正看到日食的地方。` : at.e ? "月亮的影子从南边过去，没有碰到曲阜。"
     : !q ? WAIT() : b.gz ? "那一天，月亮的影子没有落到地球上。" : "那一年，月亮的影子没有到过曲阜。";
 }
 function moment() { // the sky, the clock and the shadow at time at.t
@@ -202,7 +202,7 @@ stage($("sky"), {
   },
 });
 stage($("where"), {
-  make() { whereBall = ball("where", { lat: 30, lon: 112, fit: 0.96 }); if (whereBall) { whereBall.drag(); whereBall.e = at.e; whereBall.lag = K.turnOf(at.dT); whereBall.t = at.seen ? at.t : -99; } },
+  make() { whereBall = ball("where", { lat: 30, lon: 112, fit: 0.96 }); if (whereBall) { whereBall.drag(); whereBall.e = at.e; whereBall.lag = K.turnOf(at.dT); whereBall.t = at.seen ? at.t : -99; } else show(at.n, true); },
   draw() { if (whereBall?.render()) pin($("lu"), whereBall, A.QUFU.lat, A.QUFU.lon); },
 });
 $("when").oninput = e => { if (!at.seen) return; at.play = 0; at.t = timeAt(e.target.value / 1000); moment(); };
