@@ -11,7 +11,7 @@ read = lambda p: open(os.path.join(root, p), encoding="utf-8").read()
 html, places, book = read("web/index.html"), read("web/places.js"), read("data/chunqiu.mjs")
 strip = lambda s: re.sub(r"<[^>]+>", "", s)
 song = "".join(strip(m) for m in re.findall(r"<h[12]\b.*?</h[12]>|<b\b.*?</b>", html, re.S))
-song += re.search(r"ERAS = (.*?);", places, re.S).group(1) + "公元前年月日以没有正在往后算春秋来过照现推0123456789.,±/%，- "
+song += re.search(r"ERAS = (.*?);", places, re.S).group(1) + "公元前年月日以没有正在往后算春秋来过照现推0123456789.,±/%，…- "
 fang = "".join(m for m in re.findall(r'\d+, "[^"]+", \d+, \d+, "([^"]*)"', book))
 fang += "隐桓庄闵僖文宣成襄昭定哀公元一二三四五六七八九十年甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥，。、：；“”？！《》"
 

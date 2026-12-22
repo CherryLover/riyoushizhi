@@ -118,7 +118,7 @@ input::-moz-range-thumb { box-sizing: border-box; width: 32px; height: 32px; bor
 .cases .run em { background: linear-gradient(90deg, #7d2517 calc(var(--p, 0) * 100%), #33251f 0) } .cases .run em i { opacity: .25 }
 @media (max-width: 899px) { .fell { margin-inline: -10px; padding-inline: 10px } } @media (max-width: 899px) and (min-height: 640px) { .fell { position: sticky; top: 0 } }
 @media (min-width: 900px) { .alter { grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); gap: 28px clamp(32px, 4.4vw, 64px) } .list { order: -1 } .fell { display: block; position: sticky; top: 20px; align-self: start; padding: 0 } .fell figcaption { margin-top: 14px; min-height: 5.2em } }
-@container (min-width: 590px) { .cases li { grid-template: "n e b s t" / 11.3em 1fr 1.6em 7.4em 84px; gap: 14px; padding-block: 4px } .cases small { margin: 0; justify-self: start } }
+@container (min-width: 590px) { .cases li { grid-template: "n e b s t" / 11.3em 1fr 2em 7.4em 84px; gap: 14px; padding-block: 4px } .cases small { margin: 0; justify-self: start } }
 
 /* not in the book */
 #swarm { display: block; width: 100%; margin-top: 36px; overflow: visible; touch-action: pan-y pinch-zoom; cursor: crosshair } /* the Moon is dark; what is left of the Sun is red where the book has it */
