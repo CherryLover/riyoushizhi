@@ -326,6 +326,7 @@ field.onpointermove = field.onpointerdown = e => { // small targets, so take the
   SUNS.forEach((s, i) => { const q = (s.x - x) ** 2 + (s.y - y) ** 2; if (q < d) { d = q; best = i; } }); tell(best);
 };
 field.onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); tell(clamp(hot + d, 0, SUNS.length - 1)); } };
+addEventListener("claude:export", e => e.detail.setRows("#slips", BOOK.map(b => ({ "哪一年": `${reign(b)}，公元前 ${b.bc} 年`, "原文": b.text, "结果": VERDICT[b.verdict], "日食那天": b.day ? `${dateName(b.day)}，${b.on}` : "", "曲阜食分": b.mag ?? "", "说明": b.note }))));
 addEventListener("claude:export", e => e.detail.setRows("#swarm", SEEN.map(s => ({ "日期": dateName(s.day), "食分": s.mag, "《春秋》": s.n ? BOOK[s.n - 1].text : "没有写" }))));
 
 // ---------- over your own head
