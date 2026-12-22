@@ -81,7 +81,8 @@ export function makeEclipse(ev, h) {
   const off = Math.abs(gamma);
   if (off < rim) {
     const near = g.l2 - g.f2 * Math.sqrt(1 - (off / rim) ** 2);
-    e.type = g.l2 < 0 ? "T" : near < 0 ? "H" : "A";
+    const half = Math.sqrt(rim * rim - off * off) / Math.hypot(dpoly(e.x, 0), dpoly(e.y, 0)); // the axis touches down and leaves at -half, +half hours
+    e.type = near >= 0 ? "A" : Math.max(poly(e.l2, -half), g.l2, poly(e.l2, half)) > 0 ? "H" : "T";
   } else e.type = off < rim + Math.abs(g.l2) ? (g.l2 < 0 ? "T" : "A") : "P";
   return e;
 }

@@ -1,0 +1,46 @@
+{
+ "none": {
+  "hits": 29,
+  "slip": -0.001
+ },
+ "jupiter": {
+  "hits": 0,
+  "slip": null
+ },
+ "venus": {
+  "hits": 0,
+  "slip": 34.5643
+ },
+ "bulge": {
+  "hits": 0,
+  "slip": -15.5551
+ },
+ "tide": {
+  "hits": 17,
+  "slip": -5.1415
+ },
+ "gr": {
+  "hits": 25,
+  "slip": 3.0018
+ },
+ "saturn": {
+  "hits": 27,
+  "slip": -1.5128
+ },
+ "mercury": {
+  "hits": 27,
+  "slip": -0.8016
+ },
+ "figure": {
+  "hits": 29,
+  "slip": -0.4265
+ },
+ "mars": {
+  "hits": 29,
+  "slip": -0.3204
+ },
+ "outer": {
+  "hits": 29,
+  "slip": -0.0007
+ }
+}

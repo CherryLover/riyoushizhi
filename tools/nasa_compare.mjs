@@ -6,7 +6,7 @@ const rows=[];
 for(const f of fs.readdirSync(dir)) for(const line of fs.readFileSync(dir+"/"+f,"utf8").replace(/<[^>]*>/g,"").split("\n")){
   const m=line.match(/^\s*(\d{5})\s+(\d+)?\s*(-?\d{4})\s+(\w{3})\s+(\d{1,2})\s+(\d\d):(\d\d):(\d\d)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+([A-Z][a-z0-9+\-]?)\s+\S*\s*(-?\d\.\d+)\s+(\d\.\d+)/);
   if(!m) continue; const [,,,y,mo,d,H,M,S,dT,,,type,gamma,mag]=m;
-  const j=K.jdnOf(+y,MON[mo],+d,+y>1582); rows.push({y:+y,mo,d:+d,t:j-0.5+(+H+M/60+S/3600)/24-K.J2000,dT:+dT,type:type[0],gamma:+gamma,mag:+mag});
+  const j=K.jdnOf(+y,MON[mo],+d,+y>1582||(+y===1582&&MON[mo]>10)); rows.push({y:+y,mo,d:+d,t:j-0.5+(+H+M/60+S/3600)/24-K.J2000,dT:+dT,type:type[0],gamma:+gamma,mag:+mag});
 }
 const lo=Math.min(...mine.map(e=>e.t)), hi=Math.max(...mine.map(e=>e.t));
 const R=rows.filter(r=>r.t>lo+1&&r.t<hi-1); const by={}; const used=new Set(); let miss=[];

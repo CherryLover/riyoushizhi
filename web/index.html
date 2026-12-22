@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>日有食之</title>
+<meta name="claude:search" content="一个倒着运行太阳系的中文互动网页：从 2000 年元旦的星体位置出发，倒推两千七百年，找出每一次日食，逐条核对《春秋》里的三十七条日食记录，再用这本书量出地球自转变慢了多少。读者可以拖动地球仪和滑块，拿掉木星重新算，查自己城市的上一次和下一次日全食。画面是朱红和漆黑，主角是一颗黑漆地球仪。相关说法：天文考古、历史日食、N 体模拟、地球自转减慢。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" href="fonts/song.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="red" id="top">
+  <h1><span class="ball"><span class="vh">日</span><canvas id="sun" aria-hidden="true"></canvas></span><span class="col"><span>有</span><span>食</span><span>之</span></span></h1>
+  <div class="say">
+    <p class="lead">《春秋》用这四个字记日食，记了三十七次。</p>
+    <p>这个网页只存了一个时刻：2000 年元旦，太阳、月亮和行星在哪里，往哪里走。其余的交给万有引力。它正在你的设备上把太阳系往回倒，倒过两千七百年，去跟那本书对账。</p>
+    <p class="year"><b id="year">公元 2000 年</b><span id="era">现代</span></p>
+    <p class="small" id="found">准备出发。</p>
+    <p class="go"><a class="btn" href="#audit">看对账</a><button type="button" id="again" class="line" hidden>再倒一遍</button></p>
+  </div>
+  <div class="eras" id="eras" aria-hidden="true"></div>
+</header>
+<nav class="black" aria-label="目录"><a href="#audit">对账</a><a href="#shadow">慢下来的地球</a><a href="#without">拿掉木星</a><a href="#missing">没写的</a><a href="#here">你头顶</a><a href="#trust">凭什么信</a></nav>
+
+<main>
+<section class="black" id="audit">
+  <div class="in">
+    <h2><span>三十七条，</span><span>三十三条是真的</span></h2>
+    <p class="lede">《春秋》是鲁国的编年史，相传由孔子修订。下面是书里的每一条日食，照老规矩从右往左读。红笔是这个网页批的：日子对得上就圈起来，漏写的补上，曲阜那时没有日食的划掉。</p>
+    <div class="tally" id="tally">
+      <button type="button" data-kind="match" aria-pressed="false"><b>29</b><span>日子一天不差，曲阜看得见</span></button>
+      <button type="button" data-kind="restored" aria-pressed="false"><b>2</b><span>书上漏了日子，算出来补上</span></button>
+      <button type="button" data-kind="offday" aria-pressed="false"><b>1</b><span>差一天</span></button>
+      <button type="button" data-kind="elsewhere" aria-pressed="false"><b>1</b><span>日子对，可是鲁国看不见</span></button>
+      <button type="button" data-kind="none" aria-pressed="false"><b>4</b><span>曲阜那时没有日食</span></button>
+    </div>
+  </div>
+  <ol class="slips pen" id="slips"></ol>
+  <div class="in rec">
+    <div class="txt">
+      <p class="small" id="who"></p>
+      <blockquote id="text"></blockquote>
+      <p class="verdict" id="verdict"></p>
+      <p id="note"></p>
+      <dl id="facts"></dl>
+      <p class="go"><button type="button" class="line" id="prev">上一条</button><button type="button" class="line" id="next">下一条</button></p>
+    </div>
+    <figure class="seen">
+      <canvas id="sky" role="img" aria-label="那天在曲阜看到的太阳"></canvas>
+      <div class="film"><div id="phases" aria-hidden="true"></div><input type="range" id="when" min="0" max="1000" value="500" aria-label="从初亏到复圆"></div>
+      <figcaption id="clock" aria-live="off"></figcaption>
+    </figure>
+    <figure class="path">
+      <div class="stage"><canvas id="where" role="img" aria-label="地球仪，可以拖动"></canvas><b class="pin" id="lu">曲阜</b></div>
+      <figcaption id="path"></figcaption>
+    </figure>
+  </div>
+  <div class="in odds">
+    <p>三十四条写了干支。假如这些日子全是随手写的，六十个里碰一个，要碰对二十九条，差不多等于连抛一百五十多次硬币，次次正面。</p>
+    <p class="small" id="agree">三十七条正在你的设备上重新计算。</p>
+  </div>
+</section>
+
+<section class="red" id="shadow">
+  <div class="in two">
+    <div>
+      <h2><span>那天的黑影，</span><span>本该落在罗得岛</span></h2>
+      <p>公元前 709 年 7 月 17 日，书上写着“日有食之，既”。既，是整个吃光了。可要是地球一直匀速地转，那条全食带会扫过英吉利海峡、罗得岛和阿拉伯，离曲阜最近也有 5800 公里。</p>
+      <p>月亮没走错，错的是地球这口钟。潮水蹭着海底，像一只轻轻按着的刹车，让它越转越慢。拖动滑块，把影子送回曲阜。</p>
+    </div>
+    <div class="stage"><canvas id="earth" role="img" aria-label="地球仪，公元前 709 年的全食带"></canvas><b class="pin" id="lu2">曲阜</b></div>
+    <div class="dial">
+      <label for="rate">每过一百年，一天变长 <output id="ms" for="rate">0.00</output> 毫秒</label>
+      <input type="range" id="rate" min="0" max="3.4" step="0.01" value="0">
+      <div class="bars" id="bars" aria-hidden="true"></div>
+      <div class="ticks" aria-hidden="true"><span style="left:0%">0</span><span style="left:29.41%">1</span><span style="left:58.82%">2</span><span style="left:88.24%">3</span></div>
+      <p class="result"><b id="miss">全食带离曲阜 5,830 公里</b><span id="agrees">32 条里 13 条看得见</span></p>
+      <p class="small">每一道黑杠是一条记录：滑块落在杠里，那天的曲阜才看得到日食。从上到下，越来越近。白的是那个“既”字，它只留了一条缝。</p>
+    </div>
+  </div>
+  <div class="in figs">
+    <div><b>1.77 ± 0.04</b><p>一个“既”字给出的答案，单位是毫秒每百年。影子只在 1.73 到 1.81 之间盖得住曲阜。</p></div>
+    <div><b>1.78 ± 0.03</b><p>今人把巴比伦、中国、希腊和阿拉伯的古代记录合起来算，得到的数（2016 年）。曲阜这一条也在其中，所以两者不算完全独立。</p></div>
+    <div><b>2.3 ± 0.1</b><p>只算潮汐该有的数。少掉的那半毫秒，一般归因于冰期过后地面还在回弹，加上地核的牵扯。</p></div>
+  </div>
+  <p class="in close">公元前 709 年的一天，大约比现在短二十分之一秒。差距在一点点缩小，可是九十多万天加起来，还是有五小时四十四分。地球用这点时间，从地中海东头转到了山东。</p>
+</section>
+
+<section class="black" id="without">
+  <div class="in">
+    <h2><span>拿掉木星，</span><span>一条都对不上</span></h2>
+    <p class="lede">上面每一个日子，都要把所有的力一起算进去才准。下面每一行拿掉一样东西，其余不动，从 2000 年重新倒一遍，看那二十九条还剩几条对得上。右边的小字，是公元前 709 年那次日食因此早了或晚了多少。</p>
+    <ol class="cases" id="cases"></ol>
+    <p class="small">拿掉之后没有重新调整起点，所以这里比的是“少了它会差多少”。</p>
+  </div>
+</section>
+
+<section class="white" id="missing">
+  <div class="in">
+    <h2><span>另外六十四次，</span><span>书上没有</span></h2>
+    <p class="lede">《春秋》写了二百四十二年。这些年里，只要天晴，曲阜一共能看到 96 次日食，书上记了 32 次。每个小太阳是那天缺得最厉害时的样子，越往右缺得越多。红的记了，空的没记。</p>
+    <svg id="swarm" role="img" tabindex="0" aria-label="九十六次日食，按食分从小到大排开，红色的见于《春秋》"></svg>
+    <p class="small ends"><span>只缺一点</span><span id="which" aria-live="polite">点一个太阳看看是哪天</span><span>整个吃光</span></p>
+    <div class="figs">
+      <div><b>0 / 22</b><p>缺口不到两成的，一次也没记。多半没有人发觉。</p></div>
+      <div><b>6 / 8</b><p>缺口过九成的，记了六次。天突然暗下来，很难不抬头。</p></div>
+      <div><b>2</b><p>漏掉的两次，在公元前 653 年和 614 年。是阴天，是没人写，还是竹简断了，算不出来。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="red" id="here">
+  <div class="in two">
+    <div>
+      <h2>你头顶的下一次</h2>
+      <p>倒完之后，它又从 2000 年出发，往前算到了公元 3000 年。选一个城市，或者在球上点一下。</p>
+      <p class="pick"><label for="city">在哪里看</label><select id="city"></select></p>
+      <dl class="turns"><div><dt>下一次日全食</dt><dd id="turnNext"><b>正在算</b></dd></div><div><dt>上一次日全食</dt><dd id="turnLast"><b>正在算</b></dd></div></dl>
+      <h3>接下来四次能看到的日食</h3>
+      <ul class="soon" id="soon"></ul>
+    </div>
+    <div class="stage"><canvas id="you" role="img" aria-label="地球仪，点一下换地方"></canvas><b class="pin" id="spot">北京</b></div>
+    <div class="wide">
+      <p id="times">正在往前算到公元 3000 年。</p>
+      <div class="eras long" id="dark" aria-hidden="true"></div>
+      <p class="small">时刻按当地法定时间，夏令时也算在内。地球转得快慢不定，公元前的影子可能偏一两百公里，几百年以后的也说不准。看日食要戴专用滤镜。</p>
+    </div>
+  </div>
+</section>
+
+<section class="black" id="trust">
+  <div class="in">
+    <h2>凭什么信它</h2>
+    <div class="cols">
+      <div>
+        <h3>对过的</h3>
+        <dl>
+          <dt>NASA《五千年日食典》</dt><dd>从公元前 724 年到公元 3000 年，那边列出 8,867 次日食，这里一次不漏，时刻最多差 32 秒。这里多出一次：公元 50 年，月影的边只擦到地球五百米。</dd>
+          <dt>JPL 的星历 DE441</dt><dd>倒回春秋，日食比它早不到两分钟。</dd>
+          <dt>前人的考订</dt><dd>三十三次日食的日期，和 Stephenson 与 Yau（1992）、斉藤国治与小沢賢二（1987）的结果都一致。</dd>
+          <dt>你的设备</dt><dd>倒到头时，月亮相对地心的三个坐标是 <span id="print" class="print"><span>计算中</span></span><span id="same"></span></dd>
+        </dl>
+      </div>
+      <div>
+        <h3>说不准的</h3>
+        <ul>
+          <li>起点和质量来自 JPL。潮汐的强度也照着 DE441 调过，引擎里只有这一个数是调出来的。</li>
+          <li>只核对干支，不核对月份。春秋的历法还没定型，月份常常差一两个月。</li>
+          <li>这里假定一天是匀速变长的。真实的地球有快有慢。</li>
+          <li>宣公八年那条也写了“既”，曲阜却只食了九成。要让它也全黑，每百年得变长 1.97 毫秒以上，和公元前 709 年那条合不到一起。</li>
+        </ul>
+      </div>
+      <div>
+        <h3>用到的</h3>
+        <ul class="src">
+          <li>原文：<a href="https://github.com/kanripo/KR1e0001">Kanripo 汉籍库《春秋左传》</a>，校以四库本和四部丛刊本</li>
+          <li><a href="https://articles.adsabs.harvard.edu/pdf/1992JHA....23...31S">Stephenson &amp; Yau 1992</a>，<a href="https://www.jstage.jst.go.jp/article/jhsj/26/161/26_24/_article/-char/ja">斉藤・小沢 1987</a>，<a href="https://doi.org/10.3847/2041-8213/ae0461">Hayakawa 等 2025</a>：定年</li>
+          <li><a href="https://doi.org/10.1098/rspa.2016.0404">Stephenson 等 2016</a>，<a href="https://doi.org/10.1098/rspa.2020.0776">Morrison 等 2021</a>：地球自转</li>
+          <li><a href="https://ssd.jpl.nasa.gov/doc/Park.2021.AJ.DE440.pdf">JPL DE441</a>：起点；<a href="https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html">NASA 日食典</a>：核对</li>
+          <li>海岸线：Natural Earth。字体：思源宋体、朱雀仿宋</li>
+        </ul>
+        <p class="small">引擎从头写起：十一个天体，广义相对论，地球和月球的形状，潮汐，每步五分之一天。C 写成，编译后 24 KB，没有用现成的天文库。页面里事先写好的答案，只有春秋那二百多年的，用来和你设备上算的对照。作者是 Claude。</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<script type="module" src="main.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

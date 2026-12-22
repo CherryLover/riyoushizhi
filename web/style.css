@@ -1,0 +1,125 @@
+@font-face { font-family: Song; src: url(fonts/song.woff2) format("woff2"); font-weight: 900; font-display: swap }
+@font-face { font-family: Fang; src: url(fonts/fang.woff2) format("woff2"); font-display: swap }
+:root { color-scheme: dark; --red: #c5301d; --ink: #17100f; --bone: #f6f1ea; --hot: #f4593f;
+  --song: Song, "Source Han Serif SC", "Noto Serif SC", "Songti SC", SimSun, serif; --fang: Fang, STFangsong, FangSong, "Songti SC", serif }
+* { box-sizing: border-box; min-width: 0 }
+html { background: var(--ink); scroll-behavior: smooth; -webkit-text-size-adjust: 100% }
+body { margin: 0; overflow-x: clip; background: var(--ink); color: var(--bone); font: 17px/1.75 "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif; font-variant-numeric: tabular-nums; text-wrap: pretty }
+p, h1, h2, h3, dl, dd, ol, ul, figure, blockquote { margin: 0; padding: 0 } ol, ul { list-style: none }
+.vh { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+.red { background: var(--red); --bar: var(--ink) } .black { background: var(--ink) } .white { background: #fff; color: var(--ink); color-scheme: light }
+section { padding-block: clamp(56px, 8vw, 112px) }
+.in { max-width: 1240px; margin-inline: auto; padding-inline: clamp(16px, 5vw, 64px) }
+.in .in { padding-inline: 0 }
+h2 { font: 900 clamp(32px, 4.6vw, 52px)/1.15 var(--song); margin-bottom: .55em } h2 span { display: inline-block }
+h3 { font-size: 17px; margin-bottom: 10px }
+.lede, .two > div > p { max-width: 38em } .two > div > p + p { margin-top: .8em }
+.small { font-size: 14px; line-height: 1.65 }
+canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab } canvas:active { cursor: grabbing }
+canvas.flat { background: radial-gradient(circle at 33% 26%, #4b3a36, #17100f 42%, #0b0706); border-radius: 50% }
+.stage { position: relative; aspect-ratio: 1; width: 100%; overflow: clip }
+.pin { position: absolute; font-size: 15px; line-height: 1; white-space: nowrap; pointer-events: none; padding-left: 13px; margin-top: -7px; text-shadow: 0 0 4px #17100f, 0 0 8px #17100f, 0 0 2px #17100f }
+.pin::before { content: ""; position: absolute; left: -6px; top: 1px; width: 12px; height: 12px; border-radius: 50%; background: var(--bone); border: 3px solid var(--ink) }
+.pin.flip { padding: 0 13px 0 0; transform: translateX(-100%) } .pin.flip::before { left: auto; right: -6px } .pin[hidden] { display: none }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px }
+button, .btn, select { font: inherit; color: inherit; border: 0; background: none; min-height: 44px; border-radius: 4px; cursor: pointer }
+.btn { display: inline-flex; align-items: center; background: var(--ink); color: var(--bone); padding: 0 22px; text-decoration: none }
+.line { border: 1px solid; padding: 0 18px } .line:hover, .btn:hover { background: var(--bone); color: var(--ink) }
+.go { display: flex; flex-wrap: wrap; gap: 12px }
+:focus-visible { outline: 3px solid var(--bone); outline-offset: 3px } .white :focus-visible { outline-color: var(--red) }
+
+/* first screen: the ball stands for 日 and is as tall as the other three characters together */
+header { --D: min(66vw, 58svh); display: grid; gap: 24px; padding: clamp(16px, 3vw, 40px) clamp(16px, 4vw, 64px) 0; align-content: space-between }
+h1 { display: flex; gap: calc(var(--D) * .045); font: 900 calc(var(--D) / 3.02)/1 var(--song); color: var(--ink) }
+h1 .ball { position: relative; flex: none; width: var(--D); height: var(--D) }
+h1 .col { display: flex; flex-direction: column; justify-content: space-between; height: var(--D) }
+.say { display: grid; gap: 14px; max-width: 36em } .lead { font-size: 21px; line-height: 1.5; font-weight: 600; text-wrap: balance }
+.year { display: flex; align-items: baseline; gap: 14px; font: 900 clamp(34px, 5vw, 48px)/1.1 var(--song); margin-top: 6px; white-space: nowrap } .year span { font-size: .5em }
+.eras { position: relative; height: 34px; margin: 6px calc(-1 * clamp(16px, 4vw, 64px)) 0; font-size: 13px; line-height: 34px; background: #a92716; overflow: hidden }
+.eras span { position: absolute; inset-block: 0; border-left: 1px solid rgb(246 241 234 / .45); text-align: center; z-index: 1 } .eras span:first-child { border: 0 }
+.eras span i { font-style: normal; white-space: nowrap }
+#eras > b { position: absolute; right: 0; inset-block: 0; width: 0; background: var(--ink) }
+@media (min-width: 1000px) {
+  header { --D: min(76svh, 45vw); min-height: 100svh; grid-template: 1fr auto / auto minmax(0, 1fr); column-gap: clamp(32px, 4.5vw, 84px); row-gap: 20px } .say, h1 { align-self: center } .year { font-size: clamp(34px, 3.1vw, 52px) } #eras { grid-column: 1 / -1; align-self: end }
+}
+
+nav { display: flex; overflow-x: auto; padding-inline: clamp(16px, 4vw, 64px); gap: 4px 26px; border-bottom: 1px solid rgb(246 241 234 / .22); scrollbar-width: none } nav a { flex: none; line-height: 52px; font-size: 15px; text-decoration: none } nav a:hover { color: var(--hot) }
+
+/* the book */
+.tally { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; margin-top: 32px; background: rgb(246 241 234 / .25); border-block: 1px solid rgb(246 241 234 / .25) }
+.tally button { background: var(--ink); border-radius: 0; text-align: left; padding: 14px 14px 16px 0; display: grid; align-content: start; gap: 6px; line-height: 1.45; font-size: 15px } .tally button + button { padding-left: 14px }
+.tally b { font: 900 44px/1 var(--song) }
+@media (max-width: 640px) { .tally { grid-template-columns: 1fr } .tally button, .tally button + button { grid-template-columns: 62px 1fr; align-items: center; padding: 9px 0; font-size: 16px } .tally b { font-size: 34px } }
+.tally button:hover, .tally [aria-pressed=true] { color: var(--hot) }
+.slips { direction: rtl; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 28px auto 0; max-width: 1400px; padding: 0 clamp(16px, 2vw, 28px) 12px; scrollbar-color: #6b5a54 transparent }
+.slips li { direction: ltr; scroll-snap-align: center; flex: 1 0 44px; border-left: 1px solid rgb(246 241 234 / .22) } .slips li:first-child { border-right: 1px solid rgb(246 241 234 / .22) }
+.slips button { width: 100%; height: 100%; border-radius: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 0 18px; transition: opacity .2s } .slips .dim { opacity: .28 }
+.slips .face { width: 24px } .face path { fill: currentColor } .ring { fill: none; stroke: currentColor; stroke-width: .16 } .slips b { font-size: 13px; font-weight: 400; line-height: 1 }
+.slips span { writing-mode: vertical-rl; font: 19px/1.2 var(--fang); letter-spacing: .06em; min-height: 21em; text-align: start; white-space: nowrap } .slips span i { font-style: normal; color: #cdbfb6; margin-block-end: 0; margin-bottom: .7em }
+.slips button:hover { background: #2b1f1c } .slips [aria-pressed=true], .slips [aria-pressed=true]:hover { background: var(--bone); color: var(--ink) } .slips [aria-pressed=true] i { color: #6d5a52 }
+mark, ins, del, s { background: none; color: inherit; transition: border-color .4s, color .4s, opacity .4s, text-decoration-color .4s }
+mark { display: inline-block; border: solid var(--hot); border-width: 2px 2.6px 1.7px 2.2px; border-radius: 15px 12px 16px 13px / 19px 24px 17px 22px; padding: 3px 1px; margin: -2px -3px; transform: rotate(-1.6deg) }
+li:nth-child(3n) mark { border-radius: 12px 16px 13px 15px / 23px 18px 24px 17px; transform: rotate(1.4deg) } li:nth-child(4n + 1) mark { border-width: 2.6px 1.8px 2.3px 1.8px }
+.slips [aria-pressed=true] mark { border-color: var(--red) } .pen :is(mark, ins, del, s) { transition-delay: calc(var(--i) * 45ms) }
+ins { text-decoration: none; color: var(--hot) } .slips [aria-pressed=true] ins { color: var(--red) }
+del, s { text-decoration: line-through 2px var(--hot) } .elsewhere mark { border-style: dotted }
+:is(.wait, .pen:not(.open)) mark { border-color: transparent !important } :is(.wait, .pen:not(.open)) ins { opacity: 0 } :is(.wait, .pen:not(.open)) :is(del, s) { text-decoration-color: transparent }
+@media (min-width: 1180px) { .slips li { flex-basis: 0 } }
+.rec { display: grid; gap: 28px 32px; margin-top: 36px } .rec .txt { display: grid; gap: 12px; align-content: start }
+blockquote { font: clamp(27px, 3vw, 34px)/1.4 var(--fang) } .verdict { font-weight: 600; color: var(--hot) }
+.rec dl, .turns { display: grid; gap: 0 } .rec dl div { display: grid; grid-template-columns: 6.2em 1fr; gap: 12px; border-top: 1px solid rgb(246 241 234 / .22); padding: 7px 0; font-size: 16px } dt { color: #cdbfb6 }
+.seen canvas { aspect-ratio: 5 / 4; height: auto; cursor: default; touch-action: auto } .path .stage { background: var(--red) } figcaption { font-size: 15px; line-height: 1.6; margin-top: 10px }
+.film { position: relative; background: #2b1f1c; height: 56px } #phases { display: flex; height: 100%; align-items: center } #phases i { flex: 1; display: grid; place-items: center } #phases .face { width: min(26px, 70%) } #phases .down { opacity: .25 }
+.film { container-type: inline-size } .film input[type=range] { position: absolute; inset: 0; height: 100%; --w: 11.11cqw } .film input[type=range]::-webkit-slider-runnable-track { height: 100% }
+@media (min-width: 640px) { .rec { grid-template-columns: 1fr 1fr } .rec .txt { grid-column: 1 / -1 } }
+@media (min-width: 1000px) { .rec { grid-template-columns: 5fr 5.4fr 4.4fr } .rec .txt { grid-column: auto } }
+.odds { margin-top: 56px } .odds p:first-child { font-size: clamp(19px, 2vw, 23px); line-height: 1.7; max-width: 34em; margin-bottom: 12px }
+
+/* sliders: a plain rail and a round thumb; the film strip has a frame instead */
+input[type=range] { -webkit-appearance: none; appearance: none; background: none; margin: 0; width: 100%; height: 44px; cursor: ew-resize; touch-action: pan-y }
+input::-webkit-slider-runnable-track { height: 4px; background: var(--bar) } input::-moz-range-track { height: 4px; background: var(--bar) }
+input::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -14px; border-radius: 50%; background: var(--bone); border: 9px solid var(--bar) }
+input::-moz-range-thumb { box-sizing: border-box; width: 32px; height: 32px; border-radius: 50%; background: var(--bone); border: 9px solid var(--bar) }
+.film input[type=range]::-webkit-slider-runnable-track { background: none } .film input[type=range]::-moz-range-track { background: none }
+.film input::-webkit-slider-thumb { width: var(--w); height: 100%; margin: 0; border-radius: 0; background: none; border: 2px solid var(--hot) } .film input::-moz-range-thumb { width: var(--w); height: 100%; border-radius: 0; background: none; border: 2px solid var(--hot) }
+.film input:disabled { visibility: hidden }
+
+/* the Earth as a clock */
+.two { display: grid; gap: 28px } .dial label { font-size: 19px; display: block } .dial output { font: 900 36px/1 var(--song); display: inline-block; min-width: 2.1em; text-align: center }
+.bars { position: relative; margin: 0 16px; display: grid; gap: 2px } .bars i { position: relative; height: 4px; background: var(--bar) } .bars i.out { opacity: .28 }
+.bars u { position: absolute; inset-block: -4px; background: var(--bone) } .bars b { position: absolute; inset-block: -12px -4px; width: 2px; margin-left: -1px; background: var(--bar) }
+.ticks { position: relative; margin: 6px 16px 0; height: 22px; font-size: 14px } .ticks span { position: absolute; transform: translateX(-50%) }
+.result { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; margin: 10px 0 8px } .result b { font-size: 21px }
+.figs { display: grid; gap: 28px 40px; margin-top: 48px } .figs b { font: 900 clamp(38px, 4.4vw, 52px)/1.1 var(--song); display: block; margin-bottom: 8px }
+.close { margin-top: 44px } p.close { font-size: clamp(19px, 2vw, 23px); line-height: 1.7 }
+@media (min-width: 760px) { .figs { grid-template-columns: repeat(3, 1fr) } }
+@media (min-width: 900px) { .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); column-gap: clamp(32px, 5vw, 72px); grid-auto-rows: auto } .two > .stage { grid-column: 2; grid-row: 1 / 3; align-self: center } .two > .dial { align-self: start } .two > .wide { grid-column: 1 / -1 } }
+
+/* when the shadow covers Qufu the whole section goes dark and the globe gets a corona */
+#shadow { transition: background-color .9s } #shadow.whole { background: #0b0707; --bar: var(--red) }
+#shadow .stage { overflow: visible } #shadow .stage::before { content: ""; position: absolute; inset: .9%; border-radius: 50%; opacity: 0; transition: opacity 1.1s; box-shadow: 0 0 8px 2px #fff3ea, 0 0 44px 12px rgb(255 226 210 / .6), 0 0 130px 46px rgb(255 214 196 / .24) }
+#shadow.whole .stage::before { opacity: 1 } #shadow canvas { position: relative }
+
+/* what if */
+.cases { margin: 28px 0 14px } .cases li { display: grid; grid-template: "n n s" auto "e b t" auto / 1fr 2.2em 92px; align-items: center; gap: 0 12px; border-top: 1px solid rgb(246 241 234 / .22); padding: 8px 0 }
+.cases span { grid-area: n } .cases em { grid-area: e; height: 14px; background: #33251f; position: relative } .cases em i { position: absolute; inset: 0 auto 0 0; background: var(--bone); transition: width .5s }
+.cases b { grid-area: b; font: 900 26px/1 var(--song); text-align: right } .cases small { grid-area: s; font-size: 14px; color: #cdbfb6; text-align: right; justify-self: end; white-space: nowrap; margin-left: -80px } .cases button { grid-area: t; border: 1px solid rgb(246 241 234 / .5); font-size: 15px } .cases button:hover:enabled { background: var(--bone); color: var(--ink) } .cases button:disabled { opacity: .35 }
+.cases .run em { background: linear-gradient(90deg, #7d2517 calc(var(--p, 0) * 100%), #33251f 0) } .cases .run em i { opacity: .25 }
+@media (min-width: 760px) { .cases li { grid-template: "n e b s t" / 13em 1fr 2.2em 13em 96px; gap: 20px; padding: 6px 0 } .cases small { margin: 0; justify-self: start } }
+
+/* not in the book */
+#swarm { display: block; width: 100%; margin-top: 36px; overflow: visible } #swarm circle { fill: #fff; stroke: #17100f; stroke-width: 1 } #swarm path { fill: #dcd6d2 }
+#swarm .yes circle { stroke: var(--red); fill: #fff } #swarm .yes path { fill: var(--red) } #swarm .hot circle { stroke-width: 3 } #swarm .ring { stroke: var(--red) }
+.ends { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px } #which { font-size: 16px; text-align: center; min-height: 3.3em } #swarm { touch-action: pan-y; cursor: crosshair }
+.white dt, .white small { color: #5d4d47 }
+
+/* your sky */
+.pick { display: flex; align-items: center; gap: 14px } select { background: var(--ink); padding: 0 40px 0 16px; font-size: 18px; height: 48px; appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--bone) 50%), linear-gradient(-45deg, transparent 50%, var(--bone) 50%); background-size: 7px 7px; background-position: right 21px center, right 15px center; background-repeat: no-repeat }
+.turns { margin: 22px 0 } .turns div { border-top: 1px solid rgb(246 241 234 / .5); padding: 12px 0 } .red dt { color: var(--bone); font-size: 15px } .turns b { font: 900 clamp(26px, 3.4vw, 36px)/1.3 var(--song); display: block } .turns span { font-size: 17px }
+.turns + h3 { margin-bottom: 14px } .soon { display: flex; flex-wrap: wrap; gap: 14px 24px } .soon li { display: grid; grid-template-columns: 30px auto; gap: 0 10px; align-items: center; font-size: 15px; line-height: 1.4 } .soon .face { width: 30px; grid-row: 1 / 3 } .soon small { font-size: 14px }
+.wide p { margin-bottom: 10px } .long { margin-inline: 0; height: 62px; line-height: 30px } #dark > b { position: absolute; top: 45px; width: 16px; height: 16px; margin: -8px; border-radius: 50%; background: var(--ink); border: 2px solid var(--bone); z-index: 2 }
+
+/* trust */
+.cols { display: grid; gap: 36px 48px } .cols dt { font-weight: 600; color: var(--bone) } .cols dd { margin-bottom: 14px } .cols li { margin-bottom: 10px } .cols dl, .cols ul { font-size: 16px } .print { display: block; font: 13px/1.7 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere } .print span { display: block } .bad { color: var(--hot) } .src + p { margin-top: 18px; color: #cdbfb6 }
+@media (min-width: 900px) { .cols { grid-template-columns: 1.1fr 1fr 1fr } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } * { transition: none !important } }

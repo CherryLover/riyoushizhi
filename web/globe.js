@@ -1,7 +1,6 @@
 // The lacquer globe. A single quad: every pixel finds its own latitude and longitude, and in
 // eclipse mode solves the eclipse for that spot (Newton steps to the local maximum) from the
 // Besselian polynomials. Nothing about a path is drawn; it appears where pixels say "total".
-import { centreLine, poly } from "./eclipse.js";
 
 const VS = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
@@ -36,7 +35,8 @@ void main(){
   float sd=(textureLod(uLand,uv,0.).r*255.-128.)/127.*6.; // map pixels, land positive
   float mapPx=4096./(2.*PI)/uR;                       // map pixels per screen pixel at the centre
   float w=min(mapPx/max(n.z,.12),3.6);
-  float land=smoothstep(-.6*w,.6*w,sd), line=1.-smoothstep(.35*w,1.25*w,abs(sd)/uPx);
+  float land=smoothstep(-.6*w,.6*w,sd), lw=min(w,4.4/uPx); // the field only reaches 6 map pixels
+  float line=1.-smoothstep(.35*lw,1.25*lw,abs(sd)/uPx);
   vec3 c=mix(cBall,cLand,land);
   if(uGrid>0.){
     vec2 q=vec2(lon,lat)*(180./PI)/30.; vec2 f=abs(fract(q-.5)-.5)*30./(180./PI); f.x*=cos(lat);
@@ -44,9 +44,9 @@ void main(){
     c=mix(c,cLine,gl*uGrid*(abs(lat)>1.4?0.:1.));
   }
   if(uMode==0){
-    vec4 k=texture(uInk,uv); float d=1.-exp(-2.6*(k.r*1.25+k.g*.75));
-    c=mix(c,cInk,d*.92); c=mix(c,cHot,smoothstep(.62,1.,d)*.35);
-    c=mix(c,cLine,line*.55);
+    vec4 k=texture(uInk,uv); float d=1.-exp(-2.2*(k.r*1.2+k.g*.8));
+    c=mix(c,cInk,d*.95); c=mix(c,cHot,smoothstep(.7,1.,d)*.22);
+    c=mix(c,cLine,line*.6);
     c=mix(c,cHot,clamp(texture(uFresh,uv).r*1.4,0.,1.));
   } else {
     float u=atan((1.-1./298.25642)*tan(lat)), rs=(1.-1./298.25642)*sin(u), rc=cos(u);
@@ -78,7 +78,7 @@ void main(){
 const SVS = `#version 300 es
 in vec3 q; uniform float uK; out float k; void main(){ k=q.z; gl_Position=vec4(q.xy,0.,1.); }`;
 const SFS = `#version 300 es
-precision mediump float; in float k; uniform vec4 uCol; out vec4 o; void main(){ float e=1.-abs(k); o=uCol*smoothstep(0.,.35,e); }`;
+precision mediump float; in float k; uniform vec4 uCol; out vec4 o; void main(){ float e=1.-abs(k); o=uCol*smoothstep(0.,.55,e); }`;
 const FFS = `#version 300 es
 precision mediump float; uniform vec4 uCol; out vec4 o; void main(){ o=uCol; }`;
 
@@ -106,7 +106,7 @@ export class Globe {
     this.land = tex(1, 1, new Uint8Array([0, 0, 0, 255]));
     if (ink) {
       const target = (w, h) => { const t = tex(w, h, null), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return { t, f, w, h }; };
-      this.ink = target(2048, 1024); this.fresh = target(1024, 512); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      this.ink = target(2048, 1024); this.fresh = target(2048, 1024); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       this.sp = prog(SVS, SFS); this.fp = prog(VS, FFS); this.sb = gl.createBuffer();
     } else { const z = tex(1, 1, new Uint8Array(4)); this.ink = this.fresh = { t: z }; }
     canvas.addEventListener("webglcontextlost", ev => { ev.preventDefault(); this.dead = true; });
@@ -115,26 +115,10 @@ export class Globe {
   setLand(img) {
     if (this.dead) return; const gl = this.gl;
     gl.bindTexture(gl.TEXTURE_2D, this.land); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img); this.dirty = true;
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, img); this.dirty = true;
   }
 
-  // ---- strokes: each central eclipse becomes one brush stroke in a flat world map ----
-  static stroke(e, dT) {
-    const L = centreLine(e, dT, 0.045), n = L.length; if (n < 3) return null;
-    const half = Math.max(0.2, Math.min(1.2, Math.abs(poly(e.l2, 0)) * 57.3 * 1.15)), v = [];
-    let off = 0, lo = 1e9, hi = -1e9;
-    for (let i = 0; i < n; i++) {
-      const [la, lo0] = L[i]; if (i && lo0 - L[i - 1][1] > 180) off -= 360; else if (i && lo0 - L[i - 1][1] < -180) off += 360;
-      L[i] = [la, lo0, L[i][2]]; L[i].x = lo0 + off; lo = Math.min(lo, L[i].x); hi = Math.max(hi, L[i].x);
-    }
-    for (let i = 0; i < n; i++) {
-      const a = L[Math.max(0, i - 1)], b = L[Math.min(n - 1, i + 1)], cl = Math.max(0.06, Math.cos(L[i][0] * Math.PI / 180));
-      const dx = (b.x - a.x) * cl, dy = b[0] - a[0], q = Math.hypot(dx, dy) || 1, taper = Math.min(1, 0.35 + 4 * Math.min(i, n - 1 - i) / n);
-      const ox = -dy / q * half * taper / cl, oy = dx / q * half * taper;
-      v.push(L[i].x + ox, L[i][0] + oy, 1, L[i].x - ox, L[i][0] - oy, -1);
-    }
-    return { v, lo, hi, total: e.type !== "A" };
-  }
+  // ---- paint: strokes (stroke.js) go into a flat world map that the ball wears ----
   _strips(list, target, col) {
     const gl = this.gl, out = [];
     for (const s of list) for (let k = Math.floor((s.lo + 180 - 3) / 360); k <= Math.floor((s.hi + 180 + 3) / 360); k++) {
@@ -150,10 +134,13 @@ export class Globe {
     const q = gl.getAttribLocation(this.sp, "q"); gl.enableVertexAttribArray(q); gl.vertexAttribPointer(q, 3, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, out.length / 3); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
-  paint(list) { // strokes from Globe.stroke
+  paint(list, wet = 8) { // wet: how many of the last ones still shine
     if (this.dead || !this.sp || !list.length) return;
-    this._strips(list.filter(s => s.total), this.ink, [0.05, 0, 0, 0]); this._strips(list.filter(s => !s.total), this.ink, [0, 0.03, 0, 0]);
-    this._strips(list.slice(-24), this.fresh, [0.5, 0, 0, 0]); this.dirty = true;
+    this._strips(list.filter(s => s.total), this.ink, [0.034, 0, 0, 0]); this._strips(list.filter(s => !s.total), this.ink, [0, 0.019, 0, 0]);
+    if (wet) this._strips(list.slice(-wet), this.fresh, [0.6, 0, 0, 0]); this.dirty = true;
+  }
+  light(list) { // strokes that keep shining
+    if (this.dead || !this.sp || !list.length) return; this._strips(list, this.fresh, [0.72, 0, 0, 0]); this.dirty = true;
   }
   fade(k) { // let the fresh strokes dry
     if (this.dead || !this.sp) return; const gl = this.gl;

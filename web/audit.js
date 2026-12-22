@@ -1,7 +1,8 @@
 // Checks the chronicle against the computed eclipses, and lets the chronicle weigh the Earth's spin.
-import { J2000, site, local, deltaT, lodRate, civilDay, localHour, calendar, jdnOf, ganzhi, ganzhiIndex, turnOf, centreLine } from "./eclipse.js";
+import { J2000, site, local, lookAt, deltaT, civilDay, localHour, calendar, jdnOf, ganzhi, ganzhiIndex, ganzhiOf, centreLine } from "./eclipse.js";
 
-export const QUFU = { lat: 35.6, lon: 116.99 };         // walls of the old Lu capital
+export const MS = 1.77;                                 // the day grows by this many ms per century: what the book says
+export const QUFU = { lat: 35.6, lon: 117.0 };          // inside the walls of the old Lu capital
 export const Q = site(QUFU.lat, QUFU.lon);
 export const cOf = ms => ms * 36525 / 2000;             // ms per century -> s per century^2
 const find = (list, a, b) => list.filter(e => e.t > a && e.t < b);
@@ -35,23 +36,34 @@ export function luck(results) {
   return { k, n: p.length, p: P.slice(k).reduce((a, b) => a + b, 0) };
 }
 
-// For which slowdowns (ms per century) can Qufu see this eclipse at all, or see it total?
-export function allowed(e, day, { total = false, min = 0, lo = 0, hi = 3.4, step = 0.005 } = {}) {
-  const out = []; let a = null, last = null;
-  for (let ms = lo; ms <= hi + 1e-9; ms += step) {
+// Slowdowns (ms per century, 0 to 3.4) for which Qufu sees this eclipse on that day, or sees it
+// total. In every case that occurs here this is one unbroken stretch, so two bisections find it.
+export function range(e, day, whole = false) {
+  const ok = ms => {
     const dT = deltaT(e.t, cOf(ms)), L = local(e, Q, dT);
-    const ok = total ? L.central && L.total && L.alt > 0 : L.mag > min && civilDay(e.t + L.t / 24, dT, QUFU.lon) === day;
-    if (ok && a === null) a = ms; if (!ok && a !== null) { out.push([a, last]); a = null; } last = ms;
-  }
-  if (a !== null) out.push([a, hi]); return out;
+    return whole ? L.central && L.total && L.alt > 0 : L.mag > 0 && civilDay(e.t + L.t / 24, dT, QUFU.lon) === day;
+  };
+  let mid = ok(MS) ? MS : null; for (let ms = 0; mid === null && ms <= 3.4; ms += 0.01) if (ok(ms)) mid = ms;
+  if (mid === null) return null;
+  const edge = out => { if (ok(out)) return out; let a = mid, b = out; for (let i = 0; i < 16; i++) { const m = (a + b) / 2; if (ok(m)) a = m; else b = m; } return a; };
+  return [edge(0), edge(3.4)];
 }
 export function overlap(ranges) { // intersection of single intervals
   return ranges.reduce(([a, b], r) => [Math.max(a, r[0]), Math.min(b, r[1])], [-Infinity, Infinity]);
 }
 
-// All eclipses Qufu could have seen in the years the chronicle covers.
+// All eclipses Qufu could have seen in the years the chronicle covers (at least 1% of the Sun's width).
 export function visible(list, c, y0 = -721, y1 = -480) {
-  return find(list, jdnOf(y0, 1, 1) - J2000, jdnOf(y1, 5, 1) - J2000).map(e => atQufu(e, c)).filter(x => x.L.mag > 0).sort((p, q) => p.e.t - q.e.t);
+  return find(list, jdnOf(y0, 1, 1) - J2000, jdnOf(y1, 5, 1) - J2000).map(e => atQufu(e, c)).filter(x => x.L.mag >= 0.01).sort((p, q) => p.e.t - q.e.t);
+}
+
+// The same check for a solar system with something missing: how many cyclical days still agree, and
+// how far (hours) the eclipse of 17 July 709 BC has slipped; null if none falls within ten days of it.
+export const T709 = -988885.9801;
+export function score(book, list, c) {
+  const hits = book.filter(b => b.gz && check({ ...b, gi: ganzhiOf(b.gz) }, list, c).verdict === "match").length;
+  const near = list.filter(e => Math.abs(e.t - T709) < 10).sort((a, b) => Math.abs(a.t - T709) - Math.abs(b.t - T709))[0];
+  return { hits, slip: near ? (near.t - T709) * 24 : null };
 }
 
 export function kmBetween(a, b) {
@@ -60,4 +72,11 @@ export function kmBetween(a, b) {
 }
 // Distance from Qufu to the centre line, km.
 export function miss(e, c) { return Math.min(...centreLine(e, deltaT(e.t, c), 0.01).map(p => kmBetween(p, [QUFU.lat, QUFU.lon]))); }
-export { lodRate, deltaT, turnOf };
+
+// How the Sun looks from a place at time t (hours): the Moon's offset in units of the Sun's radius,
+// right and up as the eye sees it with the horizon level, and the Moon's radius in the same units.
+export function face(e, s, dT, t) {
+  const q = lookAt(e, s, dT, t), k = 2 / (q.L1 + q.L2), sd = Math.sin(q.d), cd = Math.cos(q.d), sH = Math.sin(q.H), cH = Math.cos(q.H);
+  const p = Math.atan2(sH * s.cf, s.sf * cd - s.cf * sd * cH), E = q.u * k, N = q.v * k; // p: from north to the zenith, through east
+  return [-E * Math.cos(p) + N * Math.sin(p), E * Math.sin(p) + N * Math.cos(p), (q.L1 - q.L2) / (q.L1 + q.L2)];
+}
