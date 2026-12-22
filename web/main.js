@@ -86,6 +86,7 @@ function refuse() { // no engine: keep the results worked out beforehand and say
   broken = true; for (const b of BOOK) mark(b, b.verdict); show(at.n, true);
   $("found").textContent = "你的浏览器没能运行计算程序。下面的对账是事先算好的。"; $("times").textContent = "";
   $("agree").textContent = "三十七条的结果是事先算好的，这次没能在你的设备上重算。"; $("print").textContent = "没有算成"; place();
+  $("phases").parentElement.hidden = true; for (const b of rows.querySelectorAll(".redo")) b.disabled = true; // nothing here will ever move
 }
 stage($("top"), { // the whole first screen: on a phone the year goes on counting when the globe has scrolled away
   make() {
