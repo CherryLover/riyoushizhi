@@ -12,5 +12,6 @@ test("the next eclipse over a city or a spot on the globe", async () => {
   await p.waitForTimeout(1200); await p.locator("#you").click({ position: { x: 260, y: 200 } }); assert.match(await text(p, "spot"), /这里/); assert.equal(await p.inputValue("#city"), "?"); assert.ok(await p.locator(".near").isHidden());
   await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => document.getElementById("you").scrollIntoView({ block: "center" })); await p.waitForTimeout(900); const day = await p.textContent("#turnNext b"); await p.locator("#you").click({ position: { x: 90, y: 250 } });
   await p.waitForFunction(was => document.querySelector("#turnNext b").textContent !== was, day); const near = p.locator(".near"); assert.ok((await near.textContent()).includes(await p.textContent("#turnNext b"))); await near.evaluate(e => { const b = e.getBoundingClientRect(); if (!b.width || b.bottom > innerHeight) throw new Error("on a phone the date has to be in sight after a tap on the globe"); });
+  await p.selectOption("#city", "北京"); assert.equal(await p.locator("#spotted").count(), 0, "the entry for a picked spot goes with it (Safari shows hidden options)");
   assert.deepEqual(p.bad, []); await p.close();
 });

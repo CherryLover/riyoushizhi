@@ -26,8 +26,7 @@ button, .btn, select { font: inherit; color: inherit; border: 0; background: non
 .btn { display: inline-flex; align-items: center; background: var(--ink); color: var(--bone); padding: 0 22px; text-decoration: none }
 .line { border: 1px solid; padding: 0 18px }
 .go { display: flex; flex-wrap: wrap; gap: 12px }
-:focus-visible { outline: 3px solid var(--bone); outline-offset: 3px } .white :focus-visible { outline-color: var(--red) } :is(nav a, .tally button, .slips button):focus-visible { outline-offset: -3px } .slips [aria-pressed=true]:focus-visible { outline-color: var(--red) }
-@media (forced-colors: active) { mark, .slips [aria-pressed=true], .bars, .cases em, .film, input[type=range] { forced-color-adjust: none } .red { --bar: #fff } .cases em { background: #555 } }
+:focus-visible { outline: 3px solid var(--bone); outline-offset: 3px } .white :focus-visible { outline-color: var(--red) } :is(nav a, .slips button):focus-visible { outline-offset: -3px } .tally button:focus-visible { position: relative; z-index: 1 } .slips [aria-pressed=true]:focus-visible { outline-color: var(--red) }
 
 @media (hover: hover) { /* on touch screens a hover colour would stick after the tap */
   .line:hover, .btn:hover, .cases .redo:hover:enabled { background: var(--bone); color: var(--ink) } nav a:hover, .tally button:hover, .cases .name:hover { color: var(--hot) }
@@ -60,7 +59,7 @@ nav { display: flex; overflow-x: auto; padding-inline: calc(clamp(16px, 4vw, 64p
 .tally button[aria-pressed=true] { background: var(--bone); color: var(--ink) } .tally button:first-child[aria-pressed=true] { box-shadow: -10px 0 0 var(--bone) } @media (max-width: 640px) { .tally button[aria-pressed=true] { box-shadow: -10px 0 0 var(--bone) } } .key { margin-top: 20px; max-width: 46em } .key + .key { margin-top: 8px }
 .slips { direction: rtl; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 28px auto 0; max-width: 1400px; padding: 0 clamp(16px, 2vw, 28px) 12px; scrollbar-color: #6b5a54 transparent }
 .slips li { direction: ltr; scroll-snap-align: center; flex: 1 0 46px; border-left: 1px solid rgb(246 241 234 / .22) } .slips li:first-child { border-right: 1px solid rgb(246 241 234 / .22) }
-.slips button { width: 100%; height: 100%; border-radius: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 0 18px; transition: opacity .2s } .slips .dim { opacity: .62 } .slips .dim ins { color: inherit }
+.slips button { width: 100%; height: 100%; border-radius: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 0 18px; transition: opacity .2s } .slips .dim { opacity: .62 } .slips .dim ins { color: #ffa896 }
 .slips .face { width: 24px } .face path { fill: currentColor } .ring { fill: none; stroke: currentColor; stroke-width: .16 } .slips b { font-size: 13px; font-weight: 400; line-height: 1 }
 .slips span { writing-mode: vertical-rl; font: 19px/1.2 var(--fang); letter-spacing: .06em; min-height: 21em; text-align: start; white-space: nowrap } .slips span i { font-style: normal; color: #cdbfb6; margin-block-end: 0; margin-bottom: .7em }
 .slips [aria-pressed=true] { background: var(--bone); color: var(--ink) } .slips [aria-pressed=true] i { color: #6d5a52 }
@@ -93,7 +92,7 @@ input::-moz-range-thumb { box-sizing: border-box; width: 32px; height: 32px; bor
 .film input:disabled { visibility: hidden }
 
 /* the Earth as a clock */
-.two { display: grid; gap: 28px } @media (max-width: 899px) { .two > .stage { width: min(100%, max(52svh, min(78svh, 380px))); margin-inline: auto } } .dial label { font-size: 19px; display: block } .dial output { font: 900 36px/1 var(--song); display: inline-block; min-width: 2.1em; text-align: center }
+.two { display: grid; gap: 28px } @media (max-width: 899px) { .two > .stage { width: min(100%, max(52svh, min(72svh, 380px))); margin-inline: auto } } .dial label { font-size: 19px; display: block } .dial output { font: 900 36px/1 var(--song); display: inline-block; min-width: 2.1em; text-align: center }
 .bars { position: relative; margin: 0 16px; display: grid; gap: 2px } .bars i { position: relative; height: 4px; background: var(--bar) } .bars i.out { opacity: .28 }
 .bars u { position: absolute; inset-block: -4px; background: var(--bone) } .bars b { position: absolute; inset-block: -12px -4px; width: 2px; margin-left: -1px; background: var(--bar) }
 .ticks { position: relative; margin: 6px 16px 0; height: 22px; font-size: 14px } .ticks span { position: absolute; transform: translateX(-50%) }
@@ -139,3 +138,7 @@ input::-moz-range-thumb { box-sizing: border-box; width: 32px; height: 32px; bor
 .cols { display: grid; gap: 36px 48px } .cols dt { font-weight: 600; color: var(--bone) } .cols dd { margin-bottom: 14px } .cols li { margin-bottom: 10px } .cols dl, .cols ul { font-size: 16px } .print { display: block; font: 13px/1.7 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere } .print span { display: block } .bad { color: var(--hot) } .src + p { margin-top: 18px; color: #cdbfb6 }
 @media (min-width: 900px) { .cols { grid-template-columns: 1.1fr 1fr 1fr } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } * { transition: none !important } }
+@media (forced-colors: active) { /* high contrast: only the reader's own colours, light or dark */
+  h2 { forced-color-adjust: none; color: CanvasText } mark { color: CanvasText } ins { text-decoration: underline } .red, #shadow.whole { --bar: CanvasText } .bars u { background: Highlight } .cases em { outline: 1px solid } .cases em i { background: CanvasText }
+  .tally button[aria-pressed=true], .slips [aria-pressed=true], .slips [aria-pressed=true]:hover { forced-color-adjust: none; background: Highlight; box-shadow: none } .tally button[aria-pressed=true], .slips [aria-pressed=true], .slips [aria-pressed=true] :is(*, mark) { color: HighlightText; border-color: HighlightText; text-decoration-color: HighlightText }
+}

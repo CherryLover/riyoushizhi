@@ -109,7 +109,7 @@ stage($("top"), { // the whole first screen: on a phone the year goes on countin
     sunBall.render();
   },
 });
-$("again").onclick = () => { rewind(); $("top").querySelector(".btn").focus({ preventScroll: true }); }; // the button goes away until the run is over
+$("again").onclick = () => { const held = document.activeElement === $("again"); rewind(); if (held) $("top").querySelector(".btn").focus({ preventScroll: true }); }; // the button goes away until the run is over, and the focus must not go with it
 
 // ---------- the book, one column per record, corrected in red
 const live = new Map(), slips = $("slips"); // live: record -> result computed on this machine
@@ -344,7 +344,7 @@ addEventListener("claude:export", e => e.detail.setRows("#swarm", SEEN.map(s => 
 const NOW = Date.now() / 86400000 + 2440587.5 - K.J2000, CHINA = /Shanghai|Hong_Kong|Macau|Taipei/; let youBall = null;
 const slack = t => { const n = Math.max(0, (t - NOW) / 365.25); return 0.0508 * n ** 1.5 * Math.sqrt(1 + n / 2500); }; // how far (s) a forecast of the Earth's rotation may be off: one standard error, the formula NASA uses
 const here = { name: "北京", lat: 39.91, lon: 116.40, zone: "Asia/Shanghai" };
-$("city").innerHTML = Object.entries(CITIES).map(([g, list]) => `<optgroup label="${g}">${list.map(c => `<option${c[0] === here.name ? " selected" : ""}>${c[0]}</option>`).join("")}</optgroup>`).join("") + `<option value="?" hidden>球上的这一点</option>`;
+$("city").innerHTML = Object.entries(CITIES).map(([g, list]) => `<optgroup label="${g}">${list.map(c => `<option${c[0] === here.name ? " selected" : ""}>${c[0]}</option>`).join("")}</optgroup>`).join("");
 const clocks = {}, clockOf = zone => clocks[zone] ??= new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" });
 const legal = x => here.zone && x.e.t > (here.zone === "Asia/Shanghai" ? -18354.5 : -36525); // clocks on the wall since 1900 (one clock for all of China only since October 1949), the Sun before that and on open ground
 function civil(x, shift = 0) { // local day and hour, `shift` hours after the deepest moment
@@ -354,7 +354,7 @@ function civil(x, shift = 0) { // local day and hour, `shift` hours after the de
 }
 function place() {
   $("spot").textContent = here.name; youBall?.turnTo(clamp(here.lat - 6, -60, 60), here.lon, calm);
-  if (broken) { $("turnNext").textContent = $("turnLast").textContent = "这一节要现场算，你的浏览器算不了"; $("soon").innerHTML = ""; $("soon").previousElementSibling.hidden = true; return; }
+  if (broken) { $("turnNext").textContent = $("turnLast").textContent = "这一节要现场算，你的浏览器算不了"; $("soon").innerHTML = ""; $("how").hidden = $("soon").previousElementSibling.hidden = true; return; }
   if (trip.first) return; // still on the way back
   const s = K.site(here.lat, here.lon), seen = all.map(e => { const dT = known(e.t); return { e, dT, L: K.local(e, s, dT) }; }).filter(x => x.L.mag >= 0.01).sort((a, b) => a.e.t - b.e.t);
   const dark = seen.filter(x => x.L.central && x.L.total), next = dark.find(x => x.e.t > NOW), last = dark.findLast(x => x.e.t <= NOW);
@@ -374,11 +374,11 @@ function place() {
 stage($("you"), {
   make() {
     youBall = ball("you", { lat: 30, lon: 105, fit: 0.985 });
-    youBall?.drag({ onpick(lat, lon) { Object.assign(here, { name: "这里", lat, lon, zone: null }); $("city").value = "?"; place(); } }); place();
+    youBall?.drag({ onpick(lat, lon) { Object.assign(here, { name: "这里", lat, lon, zone: null }); if (!$("spotted")) $("city").insertAdjacentHTML("beforeend", `<option value="?" id="spotted">球上的这一点</option>`); $("city").value = "?"; place(); } }); $("tap").hidden = !youBall; place();
   },
   draw() { if (!youBall) return; youBall.ease(0.14); if (youBall.render()) pin($("spot"), youBall, here.lat, here.lon); },
 });
-$("city").onchange = e => { const c = Object.values(CITIES).flat().find(c => c[0] === e.target.value); if (c) { [here.name, here.lat, here.lon, here.zone] = c; place(); say(`${here.name}，下一次日全食：${$("turnNext").textContent}。上一次：${$("turnLast").textContent}。`); } };
+$("city").onchange = e => { const c = Object.values(CITIES).flat().find(c => c[0] === e.target.value); if (c) { $("spotted")?.remove(); [here.name, here.lat, here.lon, here.zone] = c; place(); say(`${here.name}，下一次日全食：${$("turnNext").textContent}。上一次：${$("turnLast").textContent}。`); } };
 
 $("soon").innerHTML = `<li>${sun()}<span>正在算</span><small>&nbsp;</small></li>`.repeat(4);
 show(2); rate(+$("rate").value); swarm(); eraStrip($("dark"), -722, 3000); rewind();
