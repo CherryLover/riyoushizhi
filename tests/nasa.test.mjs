@@ -1,4 +1,4 @@
-// Every solar eclipse from 724 BC to AD 3000 against NASA's Five Millennium Canon.
+// Every solar eclipse from 724 BC to AD 3000 against NASA's Five Millennium Catalog.
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "fs";
 import { run, YEARS } from "./helpers.mjs"; import * as K from "../web/eclipse.js";
 
