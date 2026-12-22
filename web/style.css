@@ -72,7 +72,7 @@ del, s { text-decoration: line-through; text-decoration-color: var(--hot); text-
 :is(.wait, .pen:not(.open)) mark { border-color: transparent !important } :is(.wait, .pen:not(.open)) ins { opacity: 0 } :is(.wait, .pen:not(.open)) :is(del, s) { text-decoration-color: transparent }
 @media (min-width: 1180px) { .slips li { flex-basis: 0 } } @media (max-width: 480px) { .slips li { flex-basis: max(46px, (100vw - 16px) / 7.5) } } /* half a column looks out at the edge: there is more */
 .rec { display: grid; gap: 28px 32px; margin-top: 28px } .rec > .go, #facts { grid-column: 1 / -1 } #path { min-height: 4.8em } .rec .txt { display: grid; gap: 12px; align-content: start }
-blockquote { font: clamp(27px, 3vw, 34px)/1.4 var(--fang); word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance } .verdict { font-weight: 600; color: var(--hot) }
+blockquote { font: clamp(27px, 3vw, 34px)/1.4 var(--fang); text-wrap: balance } blockquote span { display: inline-block; text-wrap: balance } /* a line ends where the sentence pauses */ .verdict { font-weight: 600; color: var(--hot) }
 .rec dl, .turns { display: grid; gap: 0 } .rec dl div { display: grid; grid-template-columns: 6.2em 1fr; gap: 12px; border-top: 1px solid rgb(246 241 234 / .22); padding: 7px 0; font-size: 16px } dt { color: #cdbfb6 }
 .seen canvas { aspect-ratio: 5 / 4; height: auto; cursor: default; touch-action: auto } .path .stage { background: var(--red) } figcaption { font-size: 15px; line-height: 1.6; margin-top: 10px }
 .film { position: relative; background: #2b1f1c; height: 56px } #phases { display: flex; height: 100%; align-items: center } #phases i { flex: 1; display: grid; place-items: center } #phases .face { width: min(26px, 70%) } #phases .down { opacity: .25 }
@@ -92,7 +92,7 @@ input::-moz-range-thumb { box-sizing: border-box; width: 32px; height: 32px; bor
 .film input:disabled { visibility: hidden }
 
 /* the Earth as a clock */
-.two { display: grid; gap: 28px } @media (max-width: 899px) { .two > .stage { width: min(100%, max(52svh, min(72svh, 380px))); margin-inline: auto } } .dial label { font-size: 19px; display: block } .dial output { font: 900 36px/1 var(--song); display: inline-block; min-width: 2.1em; text-align: center }
+.two { display: grid; gap: 28px } @media (max-width: 899px) { .two > .stage { width: min(100%, max(48svh, min(72svh, 380px))); margin-inline: auto } } .dial label { font-size: 19px; display: block } .dial output { font: 900 36px/1 var(--song); display: inline-block; min-width: 2.1em; text-align: center }
 .bars { position: relative; margin: 0 16px; display: grid; gap: 2px } .bars i { position: relative; height: 4px; background: var(--bar) } .bars i.out { opacity: .28 }
 .bars u { position: absolute; inset-block: -4px; background: var(--bone) } .bars b { position: absolute; inset-block: -12px -4px; width: 2px; margin-left: -1px; background: var(--bar) }
 .ticks { position: relative; margin: 6px 16px 0; height: 22px; font-size: 14px } .ticks span { position: absolute; transform: translateX(-50%) }
@@ -122,7 +122,7 @@ input::-moz-range-thumb { box-sizing: border-box; width: 32px; height: 32px; bor
 
 /* not in the book */
 #swarm { display: block; width: 100%; margin-top: 36px; overflow: visible; touch-action: pan-y pinch-zoom; cursor: crosshair } /* the Moon is dark; what is left of the Sun is red where the book has it */
-#swarm circle { fill: #8d827c; stroke: #8d827c } #swarm path { fill: #efebe8 } #swarm .yes circle { fill: var(--ink); stroke: var(--ink) } #swarm .yes path { fill: var(--red) } #swarm .hot circle { stroke: var(--ink); stroke-width: 3 } #swarm .yes.hot circle { stroke: var(--red) }
+#swarm circle { fill: #8d827c; stroke: #8d827c } #swarm path { fill: #efebe8 } #swarm .yes circle { fill: var(--ink); stroke: var(--red); stroke-width: 1.6 } #swarm .yes path { fill: var(--red) } #swarm .hot circle { stroke: var(--ink); stroke-width: 3 } #swarm .yes.hot circle { stroke: var(--red); stroke-width: 4 }
 #swarm line { stroke: var(--ink); stroke-opacity: .35 } #swarm text { font-size: 14px; text-anchor: middle; fill: var(--ink) }
 .ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin-top: 30px } @media (max-width: 640px) { #which { order: 1; flex: 0 0 100% } } #which { font-size: 16px; text-align: center; min-height: 3.3em }
 .white dt, .white small { color: #5d4d47 }

@@ -154,7 +154,7 @@ const WAIT = () => broken ? "影子的位置要现场算，你的浏览器算不
 function show(n, quiet) {
   const b = BOOK[n - 1], q = live.get(n), h = q?.hit, rows = []; at.n = n;
   for (const x of slips.querySelectorAll("button")) { const on = x.id === "r" + n; x.setAttribute("aria-pressed", on); x.tabIndex = on ? 0 : -1; } // one stop for the Tab key, then the arrow keys
-  $("who").textContent = `${reign(b)}，公元前 ${b.bc} 年`; $("text").textContent = b.text; $("verdict").textContent = VERDICT[b.verdict];
+  $("who").textContent = `${reign(b)}，公元前 ${b.bc} 年`; $("text").innerHTML = b.text.replace(/[^，。、]+[，。、]/g, "<span>$&</span>"); $("verdict").textContent = VERDICT[b.verdict];
   $("note").textContent = b.note; $("note").hidden = !b.note;
   if (b.day) {
     const rise = b.horizon === "rise";
@@ -168,7 +168,7 @@ function show(n, quiet) {
   $("facts").innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
 
   at.e = h?.e ?? null; at.dT = h?.dT ?? 0; at.seen = !!h && h.L.mag > 0; at.play = 0;
-  $("when").disabled = !at.seen; $("phases").innerHTML = `<i class="${q ? "" : "down"}">${sun()}</i>`.repeat(9); // nine whole Suns are an answer; pale ones are still to come
+  $("when").disabled = !at.seen; $("phases").innerHTML = Array.from({ length: 9 }, (_, i) => `<i class="${q ? "" : "down"}">${sun(stored(b) && i === 4 ? b.face : undefined)}</i>`).join(""); // nine whole Suns are an answer; pale ones are still to come
   if (at.seen) {
     [at.from, at.to] = K.contacts(h.e, A.Q, h.dT, h.L); at.peak = h.L.t;
     $("phases").innerHTML = Array.from({ length: 9 }, (_, i) => {
@@ -361,8 +361,8 @@ function place() {
   const sure = x => x.e.t < NOW || [-1, 1].every(k => { const L = K.local(x.e, s, x.dT + k * slack(x.e.t)); return L.central && L.total; }); // would it still be total here if the Earth turned a little faster or slower?
   const era = x => (CHINA.test(here.zone) ? "" : "时当中国") + eraOf(civil(x).day[0]).replace(/^.$/, "$&代");
   const when = x => x.e.t > -36525 ? `${legal(x) ? "" : "当地太阳时 "}${clock(civil(x, -x.L.dur / 7200).hour, 1)} 起，` : `${era(x)}，`;
-  const line = x => `<b>${dateName(civil(x).day)}</b><span>${!sure(x) ? "说不准：地球自转稍有快慢，影子就会错过" : x.e.t > 54786.5 ? `全黑约 ${Math.max(1, Math.round(x.L.dur / 60))} 分钟` : `${when(x)}全黑 ${span(x.L.dur)}`}</span>`; // after 2150 the clock time is no longer good to the minute
-  $("turnNext").innerHTML = next ? line(next) : trip.ahead ? "<b>照现在推算，公元 3000 年以前没有</b>" : "<b>正在往后算</b>";
+  const line = x => `<b>${dateName(civil(x).day)}</b><span>${!sure(x) ? "说不准：地球自转稍有快慢就会错过" : x.e.t > 54786.5 ? `全黑约 ${Math.max(1, Math.round(x.L.dur / 60))} 分钟` : `${when(x)}全黑 ${span(x.L.dur)}`}</span>`; // after 2150 the clock time is no longer good to the minute
+  $("turnNext").innerHTML = next ? line(next) : trip.ahead ? "<b>公元 3000 年以前没有</b><span>照现在推算。地球自转稍有快慢，也可能有</span>" : "<b>正在往后算</b>";
   $("turnLast").innerHTML = last ? line(last) : "<b>春秋以来没有过</b>";
   const drawn = "，球上画的就是它的影子"; $("turnNext").previousElementSibling.textContent = "下一次日全食" + (next ? drawn : ""); $("turnLast").previousElementSibling.textContent = "上一次日全食" + (!next && last && trip.ahead ? drawn : "");
   $("soon").innerHTML = seen.filter(x => x.e.t > NOW).slice(0, 4).map(x => `<li>${sun(A.face(x.e, s, x.dT, x.L.t))}<span>${dateName(civil(x).day)}</span><small>${x.L.central ? x.L.total ? "全食" : "环食" : `缺 ${cut(x.L.mag)}`}</small></li>`).join("");
