@@ -163,10 +163,13 @@ export function axisPoint(e, dT, t) {
   return [lat / DEG, mod((H - poly(e.mu, t) + turnOf(dT)) / DEG + 180, 360) - 180];
 }
 
-// Centre line as [lat, lon, t] triples.
+// Centre line as [lat, lon, t] triples, from the moment the axis first touches the ground to the moment
+// it leaves. The shadow races at both ends, so the points crowd there and lie evenly on the map.
 export function centreLine(e, dT, step = 0.02) {
-  const out = [];
-  for (let t = -4; t <= 4; t += step) { const p = axisPoint(e, dT, t); if (p) out.push([...p, t]); }
+  if (!axisPoint(e, dT, 0)) return []; // hour 0 is when the axis passes closest to the Earth's centre
+  const end = d => { let t = 0; for (let i = 0; i < 30; i++, d /= 2) if (axisPoint(e, dT, t + d)) t += d; return t; };
+  const a = end(-2), b = end(2), n = Math.max(2, Math.ceil(1.3 * (b - a) / step)), out = [];
+  for (let i = 0; i <= n; i++) { const t = i === 0 ? a : i === n ? b : (a + b) / 2 - (b - a) / 2 * Math.cos(Math.PI * i / n); out.push([...axisPoint(e, dT, t), t]); }
   return out;
 }
 

@@ -18,12 +18,12 @@ const C = A.cOf(A.MS), BACK = 365.25 * 2723, AHEAD = 365.25 * 1001;
 // ---------- words and numbers
 const num = n => n.toLocaleString("en-US"), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const han = n => n < 10 ? "零一二三四五六七八九"[n] : (n < 20 ? "" : han(Math.floor(n / 10))) + "十" + (n % 10 ? han(n % 10) : "");
-const reign = b => `${b.duke}${han(b.y)}年`;
+const reign = b => `${b.duke}${b.y === 1 ? "元" : han(b.y)}年`;
 const yearName = y => y <= 0 ? `公元前 ${1 - y} 年` : `公元 ${y} 年`;
 const dateName = ([y, m, d]) => `${y < 1000 ? yearName(y) : y + " 年"} ${m} 月 ${d} 日`;
 const clock = (h, step = 5) => { const m = Math.round(h * 60 / step) * step % 1440; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; };
 const span = s => { s = Math.round(s); return s < 60 ? `${s} 秒` : `${Math.floor(s / 60)} 分${s % 60 ? ` ${s % 60} 秒` : "钟"}`; };
-const share = mag => `直径的 ${Math.round(mag * 100)}%`;
+const cut = mag => Math.min(99, Math.round(mag * 100)) + "%", share = mag => "直径的 " + cut(mag); // 100% is for total eclipses only
 
 // ---------- a small Sun with its bite; in totality only a ring is left
 const gone = face => Math.hypot(face[0], face[1]) <= face[2] - 1;
@@ -36,7 +36,7 @@ const near = new IntersectionObserver(list => {
   for (const x of list) { const s = stages.get(x.target); s.on = x.isIntersecting; if (s.on && !s.made) { s.made = true; s.make?.(); } }
 }, { rootMargin: "240px" });
 const stage = (el, s) => { stages.set(el, s); near.observe(el); };
-const land = new Image(); land.src = new URL("./land.png", import.meta.url).href;
+const land = new Image(); land.crossOrigin = "anonymous"; land.src = new URL("./land.png", import.meta.url).href;
 const landed = land.decode().catch(() => null);
 
 function ball(id, options) { // null where WebGL2 is missing; the page then shows a plain disc
@@ -82,8 +82,8 @@ function rewind() {
   });
 }
 function refuse() { // no engine: keep the results worked out beforehand and say so
-  broken = true; for (const b of BOOK) mark(b, b.verdict);
-  $("found").textContent = "你的浏览器没能运行积分引擎。下面的对账是事先算好的。";
+  broken = true; for (const b of BOOK) mark(b, b.verdict); show(at.n, true);
+  $("found").textContent = "你的浏览器没能运行计算程序。下面的对账是事先算好的。"; $("times").textContent = "";
   $("agree").textContent = "三十七条的结果是事先算好的，这次没能在你的设备上重算。"; $("print").textContent = "没有算成"; place();
 }
 stage($("sun"), {
@@ -92,9 +92,9 @@ stage($("sun"), {
     trip.shown += (trip.at - trip.shown) * (trip.end ? 0.2 : 0.35); if (Math.abs(trip.at - trip.shown) < 0.6) trip.shown = trip.at;
     const y = Math.round(trip.shown), over = trip.end && trip.shown === trip.at, told = y + "|" + over;
     if (trip.told !== told) {
-      trip.told = told; $("year").textContent = yearName(Math.max(y, -722)); $("era").textContent = eraOf(y); $("again").hidden = !over;
+      trip.told = told; $("year").textContent = yearName(Math.max(y, -723)); $("era").textContent = eraOf(y); $("again").hidden = !over;
       $("eras").lastChild.style.width = clamp((2000 - trip.shown) / 2722, 0, 1) * 100 + "%";
-      if (!broken) $("found").textContent = over ? `倒完了：${Math.round(trip.steps / 1e4)} 万步，${num(found.length)} 次日食，${(trip.ms / 1000).toFixed(1)} 秒。${sunBall ? "亮着的，是《春秋》写到的那些。" : ""}` : `已经走了 ${num(trip.steps)} 步，遇到 ${num(found.length)} 次日食。`;
+      if (!broken) $("found").textContent = over ? `倒完了：${Math.round(trip.steps / 1e4)} 万步，遇到 ${num(found.length)} 次日食，用了 ${(trip.ms / 1000).toFixed(1)} 秒。${sunBall ? "球上每一道线，是一次日食的影子扫过的路；亮着的，是《春秋》写到的。" : ""}` : `已经倒了 ${num(trip.steps)} 步，每步五分之一天，遇到 ${num(found.length)} 次日食。`;
     }
     if (!sunBall) return;
     if (paint.length && !(calm && !trip.end)) { sunBall.paint(paint.splice(0), calm || trip.end ? 0 : 7); trip.wet = 40; }
@@ -142,7 +142,9 @@ function arrive(m) { // the first run has reached 723 BC
 const at = { n: 2, t: 0, from: 0, peak: 0, to: 0, play: 0 }; let whereBall = null;
 const timeAt = u => u < 0.5 ? at.from + (at.peak - at.from) * u * 2 : at.peak + (at.to - at.peak) * (u * 2 - 1); // the deepest moment sits in the middle of the strip
 const placeOf = t => t < at.peak ? (t - at.from) / (at.peak - at.from) / 2 : 0.5 + (t - at.peak) / (at.to - at.peak) / 2;
-const VERDICT = { match: "对上了", restored: "书上没写日子，算得出来", offday: "差一天", elsewhere: "日子对，鲁国却看不见", none: "对不上" };
+const VERDICT = { match: "日子对上了", restored: "书上漏了日子，算出来补上", offday: "差一天", elsewhere: "日子对，曲阜看不见", none: "曲阜那时没有日食" };
+const KIND = { T: "亮带里看到的是日全食，太阳整个被遮住。", A: "亮带里看到的是日环食，太阳只剩一圈光边。", H: "亮带里有的地方是日全食，有的地方是日环食。", P: "这一次，哪里都看不到全食。" };
+const WAIT = () => broken ? "影子的位置要现场算，你的浏览器算不了。" : "正在往回倒，还没到这一年。";
 function show(n, quiet) {
   const b = BOOK[n - 1], q = live.get(n), h = q?.hit, rows = []; at.n = n;
   for (const x of slips.querySelectorAll("button")) x.setAttribute("aria-pressed", x.id === "r" + n);
@@ -151,11 +153,11 @@ function show(n, quiet) {
   if (b.day) {
     const rise = b.horizon === "rise";
     rows.push(["日食那天", dateName(b.day)], ["干支", b.on]);
-    if (b.mag > 0) rows.push(["曲阜时间", rise ? "日出时" : `约 ${clock(b.hour)}`], ["太阳高度", rise ? "刚出地平线" : `${b.alt}°`], ["遮住", b.dur && b.type !== "A" && b.mag >= 1 ? `全部，黑了 ${span(b.dur)}` : share(b.mag)]);
+    if (b.mag > 0) rows.push(["曲阜时间", rise ? "日出时" : `约 ${clock(b.hour)}`], ["太阳高度", rise ? "刚出地平线" : `${b.alt}°`], ["缺了", b.dur && b.type !== "A" && b.mag >= 1 ? `全部，${b.n === 2 ? "最多" : ""}黑了 ${span(b.dur)}` : share(b.mag)]);
     else rows.push(["曲阜", "太阳整天都是圆的"]);
   } else {
     const s = q?.seen.filter(x => x.date.y === 1 - b.bc && x.L.mag >= 0.01) ?? [];
-    rows.push(["那一年", !q ? "正在算" : s.length ? `曲阜能看到的是 ${s.map(x => `${x.date.m} 月 ${x.date.d} 日，${x.gz}`).join("；")}` : "曲阜一次日食也看不到"]);
+    rows.push(["那一年", !q ? broken ? "要现场算，你的浏览器算不了" : "正在算" : s.length ? `曲阜能看到的是 ${s.map(x => `${x.date.m} 月 ${x.date.d} 日，${x.gz}`).join("；")}` : "曲阜一次日食也看不到"]);
   }
   $("facts").innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
 
@@ -171,16 +173,16 @@ function show(n, quiet) {
   }
   moment();
   if (whereBall) { whereBall.e = at.e; whereBall.lag = K.turnOf(at.dT); whereBall.dirty = true; }
-  $("path").textContent = at.seen ? "月影扫过的地方。亮线里是全食或环食，圆圈是此刻的半影。" : at.e ? "这次日食的月影走在南边，没有碰到鲁国。"
-    : !q ? "正在往回倒，还没到这一年。" : b.gz ? "那一天没有日食，地球上没有影子。" : "那一年没有能对上的影子。";
+  $("path").textContent = at.seen ? `月亮影子扫过的地方，越红缺得越多。${KIND[at.e.type]}细线圈住的，是此刻正看到日食的地方。` : at.e ? "月亮的影子从南边过去，没有碰到曲阜。"
+    : !q ? WAIT() : b.gz ? "那一天，月亮的影子没有落到地球上。" : "那一年，月亮的影子没有到过曲阜。";
 }
 function moment() { // the sky, the clock and the shadow at time at.t
   at.moved = true;
   if (whereBall) { whereBall.t = at.seen ? at.t : -99; whereBall.dirty = true; }
-  if (!at.seen) { $("clock").textContent = live.has(at.n) ? "太阳是圆的。" : "正在往回倒，还没到这一年。"; return; }
+  if (!at.seen) { const b = BOOK[at.n - 1]; $("clock").textContent = live.has(at.n) || !b.mag && broken ? "太阳是圆的。" : broken ? `曲阜 ${clock(b.hour)}，${b.mag >= 1 && b.type !== "A" ? "全黑" : "缺了" + share(b.mag)}。这是事先算好的。` : WAIT(); return; }
   const q = K.lookAt(at.e, A.Q, at.dT, at.t), alt = q.alt * 180 / Math.PI, h = K.localHour(at.e.t + at.t / 24, at.dT, A.QUFU.lon);
   $("when").value = placeOf(at.t) * 1000;
-  $("clock").textContent = `曲阜 ${clock(h)}，${alt < -0.567 ? "太阳还没出来" : q.L2 < 0 && q.m < -q.L2 ? "全黑" : q.mag >= 0.005 ? "遮住" + share(q.mag) : "太阳是圆的"}`;
+  $("clock").textContent = `曲阜 ${clock(h)}，${alt < -0.567 ? h < 12 ? "太阳还没出来" : "太阳已经落山" : q.L2 < 0 && q.m < -q.L2 ? "全黑" : q.mag >= 0.005 ? "缺了" + share(q.mag) : "太阳是圆的"}`; $("when").setAttribute("aria-valuetext", $("clock").textContent);
 }
 stage($("sky"), {
   draw(now) {
@@ -189,7 +191,7 @@ stage($("sky"), {
       at.t += dt / 2600 * (at.peak - at.from + 0.02) * (0.35 + 1.3 * Math.sqrt(left)); if (at.t >= at.peak) { at.t = at.peak; at.play = 0; } moment();
     }
     at.last = now; const cv = $("sky"); if (!at.moved && cv.clientWidth === at.w) return; at.moved = false; at.w = cv.clientWidth;
-    if (!at.seen) return drawSky(cv, { x: 3, y: 0, k: 1, alt: 55, u: 0.5 });
+    if (!at.seen) { const b = BOOK[at.n - 1], [x, y, k] = broken && b.face || [3, 0, 1]; return drawSky(cv, { x, y, k, alt: broken && b.face ? b.alt : 55, u: 0.5 }); }
     const [x, y, k] = A.face(at.e, A.Q, at.dT, at.t);
     drawSky(cv, { x, y, k, alt: K.lookAt(at.e, A.Q, at.dT, at.t).alt * 180 / Math.PI, u: placeOf(at.t) });
   },
@@ -225,14 +227,14 @@ const TOP = 3.4, pct = ms => ms / TOP * 100 + "%", RANGES = BOOK.filter(b => b.r
 $("bars").innerHTML = RANGES.map(b => `<i title="${reign(b)}：${b.range.map(v => v.toFixed(2)).join(" 到 ")}" style="left:${pct(b.range[0])};width:${pct(b.range[1] - b.range[0])}"></i>`).join("")
   + `<u style="left:${pct(FACTS.whole[0])};width:${pct(FACTS.whole[1] - FACTS.whole[0])}"></u><b></b>`;
 function rate(ms) {
-  $("ms").textContent = ms.toFixed(2); $("bars").lastChild.style.left = pct(ms); let ok = 0;
+  $("ms").textContent = ms.toFixed(2); $("rate").setAttribute("aria-valuetext", ms.toFixed(2) + " 毫秒"); $("bars").lastChild.style.left = pct(ms); let ok = 0;
   RANGES.forEach((b, i) => { const yes = ms >= b.range[0] && ms <= b.range[1]; ok += yes; $("bars").children[i].className = yes ? "" : "out"; });
   $("agrees").textContent = ok === RANGES.length ? `${RANGES.length} 条都看得见` : `${RANGES.length} 条里 ${ok} 条看得见`;
-  const e = live.get(2)?.hit?.e; if (!e) return;
+  const e = live.get(2)?.hit?.e ?? REAL; // until the run gets there, the one stored with the page
   const c = A.cOf(ms), dT = K.deltaT(e.t, c), L = K.local(e, A.Q, dT), whole = L.central && L.total;
   $("shadow").classList.toggle("whole", whole); // the section goes dark with the city
   $("miss").textContent = whole ? `曲阜全黑，${span(L.dur)}` : `全食带离曲阜 ${num(Math.round(A.miss(e, c) / 10) * 10)} 公里`;
-  $("lu2").textContent = whole ? "曲阜：既" : L.mag > 0 ? `曲阜：缺 ${Math.round(L.mag * 100)}%` : "曲阜：没有日食";
+  $("lu2").textContent = whole ? "曲阜：既" : L.mag > 0 ? `曲阜：缺 ${cut(L.mag)}` : "曲阜：没有日食";
   if (earthBall) { earthBall.e = e; earthBall.lag = K.turnOf(dT); earthBall.dirty = true; }
 }
 let ride = 0; // the page can drag the slider itself; a hand on it takes over
@@ -267,9 +269,9 @@ function aim(e) { // look at the middle of the path, and halfway to Qufu if that
   const s = m[0] * q[0] + m[1] * q[1] + m[2] * q[2] > -0.1 ? m.map((x, i) => x + q[i]) : m; return [clamp(Math.atan2(s[2], Math.hypot(s[0], s[1])) / r, -58, 58), Math.atan2(s[1], s[0]) / r];
 }
 function take(key) { // where the shadow of 709 BC falls without this
-  const k = CASES.find(k => k.key === key), e = fate[key], km = e && K.centreLine(e, 0, 0.5).length ? A.miss(e, C) : null;
+  const k = CASES.find(k => k.key === key), e = fate[key], km = e && A.miss(e, C);
   for (const li of rows.children) { const on = li.id === "c-" + key; li.classList.toggle("on", on); li.firstChild.setAttribute("aria-pressed", on); }
-  $("went").innerHTML = `<b>${key === "none" ? "" : "拿掉"}${k.name}</b>${k.went}${km === null ? "" : km < 60 ? `${key === "none" ? "正好" : "照样"}盖住曲阜。` : `最近处离曲阜 ${num(Math.round(km / 10) * 10)} 公里。`}`;
+  $("went").innerHTML = `<b>${key === "none" ? "" : "拿掉"}${k.name}</b>${k.went}${km === null ? "" : km === 0 ? `${key === "none" ? "正好" : "照样"}盖住曲阜。` : `最近处离曲阜 ${num(Math.round(km / 10) * 10)} 公里。`}`;
   if (!altBall) return;
   altBall.lag = K.turnOf(K.deltaT(REAL.t, C)); altBall.turnTo(...aim(e), calm); const to = e && wound(e), from = altBall.e;
   if (calm || !from) { altBall.e = to; altBall.show = 1; slide = null; } else slide = { from: altBall.show < 0.05 && to ? to : from, to: to ?? from, a: altBall.show, b: to ? 1 : 0, t0: performance.now() };
@@ -293,9 +295,9 @@ rows.onclick = e => {
 stage($("alter"), {
   make() {
     altBall = ball("alter", { lat: 47, lon: 96, fit: 0.985 }); altBall?.drag(); take(calm ? "jupiter" : "none");
-    if (!calm) new IntersectionObserver(([x], o) => { // first the real path, then Jupiter goes and the shadow with it
-      if (!x.isIntersecting) return; o.disconnect(); setTimeout(() => { if (!touched) take("jupiter"); }, 1300);
-    }, { threshold: 0.7 }).observe($("alter"));
+    const watched = new IntersectionObserver(([x]) => { // first the real path, then Jupiter goes and the shadow with it
+      if (!x.isIntersecting) return; watched.disconnect(); setTimeout(() => { if (!touched) take("jupiter"); }, 1300);
+    }, { threshold: 0.7 }); if (!calm) watched.observe($("alter"));
   },
   draw(now) {
     if (!altBall) return; altBall.ease(0.07);
@@ -330,11 +332,12 @@ addEventListener("claude:export", e => e.detail.setRows("#slips", BOOK.map(b => 
 addEventListener("claude:export", e => e.detail.setRows("#swarm", SEEN.map(s => ({ "日期": dateName(s.day), "食分": s.mag, "《春秋》": s.n ? BOOK[s.n - 1].text : "没有写" }))));
 
 // ---------- over your own head
-const NOW = Date.now() / 86400000 + 2440587.5 - K.J2000; let youBall = null;
+const NOW = Date.now() / 86400000 + 2440587.5 - K.J2000, CHINA = /Shanghai|Hong_Kong|Macau|Taipei/; let youBall = null;
+const slack = t => { const n = Math.max(0, (t - NOW) / 365.25); return 0.0508 * n ** 1.5 * Math.sqrt(1 + n / 2500); }; // how far (s) a forecast of the Earth's rotation may be off: one standard error, the formula NASA uses
 const here = { name: "北京", lat: 39.91, lon: 116.40, zone: "Asia/Shanghai" };
 $("city").innerHTML = Object.entries(CITIES).map(([g, list]) => `<optgroup label="${g}">${list.map(c => `<option${c[0] === here.name ? " selected" : ""}>${c[0]}</option>`).join("")}</optgroup>`).join("") + `<option value="?" hidden>球上的这一点</option>`;
 const clocks = {}, clockOf = zone => clocks[zone] ??= new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" });
-const legal = x => here.zone && x.e.t > -36525; // clocks on the wall since 1900, the Sun before that and on open ground
+const legal = x => here.zone && x.e.t > (here.zone === "Asia/Shanghai" ? -18354.5 : -36525); // clocks on the wall since 1900 (one clock for all of China only since October 1949), the Sun before that and on open ground
 function civil(x, shift = 0) { // local day and hour, `shift` hours after the deepest moment
   const ut = K.J2000 + x.e.t + (x.L.t + shift) / 24 - x.dT / 86400;
   if (legal(x)) { const p = {}; for (const q of clockOf(here.zone).formatToParts((ut - 2440587.5) * 864e5)) p[q.type] = +q.value; return { day: [p.year, p.month, p.day], hour: p.hour + p.minute / 60 + p.second / 3600 }; }
@@ -342,17 +345,20 @@ function civil(x, shift = 0) { // local day and hour, `shift` hours after the de
 }
 function place() {
   if (youBall) { youBall.turnTo(clamp(here.lat - 6, -60, 60), here.lon, calm); $("spot").textContent = here.name; }
-  if (broken) { $("turnNext").textContent = $("turnLast").textContent = "这一节要靠积分引擎，现在算不了"; return; }
+  if (broken) { $("turnNext").textContent = $("turnLast").textContent = "这一节要现场算，你的浏览器算不了"; return; }
   if (trip.first) return; // still on the way back
   const s = K.site(here.lat, here.lon), seen = all.map(e => { const dT = known(e.t); return { e, dT, L: K.local(e, s, dT) }; }).filter(x => x.L.mag >= 0.01).sort((a, b) => a.e.t - b.e.t);
-  const dark = seen.filter(x => x.L.central && x.L.total && x.L.alt > 0), next = dark.find(x => x.e.t > NOW), last = dark.findLast(x => x.e.t <= NOW);
-  const when = x => x.e.t > -36525 ? `${legal(x) ? "" : "当地太阳时 "}${clock(civil(x, -x.L.dur / 7200).hour, 1)} 起，` : `${eraOf(civil(x).day[0]).replace(/^.$/, "$&代")}，`;
-  const line = x => `<b>${dateName(civil(x).day)}</b><span>${when(x)}全黑 ${span(x.L.dur)}</span>`;
-  $("turnNext").innerHTML = next ? line(next) : trip.ahead ? "<b>公元 3000 年以前没有</b>" : "<b>正在往前算</b>";
+  const dark = seen.filter(x => x.L.central && x.L.total), next = dark.find(x => x.e.t > NOW), last = dark.findLast(x => x.e.t <= NOW);
+  const sure = x => x.e.t < NOW || [-1, 1].every(k => { const L = K.local(x.e, s, x.dT + k * slack(x.e.t)); return L.central && L.total; }); // would it still be total here if the Earth turned a little faster or slower?
+  const era = x => (CHINA.test(here.zone) ? "" : "时当中国") + eraOf(civil(x).day[0]).replace(/^.$/, "$&代");
+  const when = x => x.e.t > -36525 ? `${legal(x) ? "" : "当地太阳时 "}${clock(civil(x, -x.L.dur / 7200).hour, 1)} 起，` : `${era(x)}，`;
+  const line = x => `<b>${dateName(civil(x).day)}</b><span>${!sure(x) ? "说不准：地球自转稍有快慢，影子就会错过" : x.e.t > 54786.5 ? `全黑约 ${Math.max(1, Math.round(x.L.dur / 60))} 分钟` : `${when(x)}全黑 ${span(x.L.dur)}`}</span>`; // after 2150 the clock time is no longer good to the minute
+  $("turnNext").innerHTML = next ? line(next) : trip.ahead ? "<b>照现在推算，公元 3000 年以前没有</b>" : "<b>正在往后算</b>";
   $("turnLast").innerHTML = last ? line(last) : "<b>春秋以来没有过</b>";
-  $("soon").innerHTML = seen.filter(x => x.e.t > NOW).slice(0, 4).map(x => `<li>${sun(A.face(x.e, s, x.dT, x.L.t))}<span>${dateName(civil(x).day)}</span><small>${x.L.central ? x.L.total ? "全食" : "环食" : `缺 ${Math.round(x.L.mag * 100)}%`}</small></li>`).join("");
-  $("times").textContent = !trip.ahead ? "正在往前算到公元 3000 年。" : dark.length ? `从春秋到公元 3000 年，${here.name}一共能看到 ${dark.length} 次日全食。` : `从春秋到公元 3000 年，${here.name}一次日全食也看不到。`;
-  eraStrip($("dark"), -722, 3000, dark.map(x => `<b title="${dateName(civil(x).day)}" style="left:${(x.e.t / 365.25 + 2722) / 3722 * 100}%"></b>`).join(""));
+  $("soon").innerHTML = seen.filter(x => x.e.t > NOW).slice(0, 4).map(x => `<li>${sun(A.face(x.e, s, x.dT, x.L.t))}<span>${dateName(civil(x).day)}</span><small>${x.L.central ? x.L.total ? "全食" : "环食" : `缺 ${cut(x.L.mag)}`}</small></li>`).join("");
+  const past = dark.filter(x => x.e.t <= NOW).length, ahead = dark.filter(x => x.e.t > NOW), loose = ahead.filter(x => !sure(x)).length;
+  $("times").textContent = !trip.ahead ? "正在往后算到公元 3000 年。" : `从春秋到今天，${here.name}${past ? `有过 ${past} 次日全食` : "一次日全食也没有过"}。照现在推算，到公元 3000 年${ahead.length ? `还有 ${ahead.length} 次${loose ? `，${loose === ahead.length ? "" : `其中 ${loose} 次`}说不准，画成空心的` : ""}` : "一次也没有"}。`;
+  eraStrip($("dark"), -722, 3000, dark.map(x => `<b class="${sure(x) ? "" : "maybe"}" title="${dateName(civil(x).day)}" style="left:clamp(9px, ${((x.e.t / 365.25 + 2722) / 3722 * 100).toFixed(2)}%, 100% - 9px)"></b>`).join(""));
   if (youBall) { const x = next || last; youBall.e = x?.e ?? null; if (x) youBall.lag = K.turnOf(x.dT); youBall.dirty = true; }
 }
 stage($("you"), {

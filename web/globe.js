@@ -190,15 +190,18 @@ export class Globe {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  // drag to turn; a click without movement calls onpick(lat, lon)
+  // drag to turn, one finger or the main button at a time; a click without movement calls onpick(lat, lon)
   drag({ onpick, onturn } = {}) {
-    const c = this.cv; let last = null, moved = 0;
-    c.addEventListener("pointerdown", e => { last = [e.clientX, e.clientY]; moved = 0; c.setPointerCapture(e.pointerId); });
+    const c = this.cv; let id = null, last = null, moved = 0;
+    c.addEventListener("pointerdown", e => {
+      if (e.button) return; if (id !== null) { moved = 99; return; } // a second finger: no longer a click
+      id = e.pointerId; last = [e.clientX, e.clientY]; moved = 0; c.setPointerCapture(id);
+    });
     c.addEventListener("pointermove", e => {
-      if (!last) return; const dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY]; moved += Math.abs(dx) + Math.abs(dy);
+      if (e.pointerId !== id) return; const dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY]; moved += Math.abs(dx) + Math.abs(dy);
       const k = 57.3 * this.dpr / this.R; this.lon = ((this.lon - dx * k / Math.max(0.35, Math.cos(this.lat / 57.3)) + 540) % 360) - 180; this.lat = Math.max(-85, Math.min(85, this.lat + dy * k)); this.goal = null; this.dirty = true; onturn?.();
     });
-    const up = e => { if (last && moved < 6 && onpick && e.type === "pointerup") { const r = c.getBoundingClientRect(), p = this.unproject(e.clientX - r.left, e.clientY - r.top); if (p) onpick(...p); } last = null; };
+    const up = e => { if (e.pointerId !== id) return; id = null; if (moved < 6 && onpick && e.type === "pointerup") { const r = c.getBoundingClientRect(), p = this.unproject(e.clientX - r.left, e.clientY - r.top); if (p) onpick(...p); } };
     c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
   }
   turnTo(lat, lon, instant) { this.goal = instant ? null : [lat, lon]; if (instant) { this.lat = lat; this.lon = lon; } this.dirty = true; }

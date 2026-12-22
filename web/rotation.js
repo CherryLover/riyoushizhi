@@ -1,7 +1,10 @@
 // Written by build.sh from data/deltat.json.
 // How far the turning Earth lags a perfect clock (Delta T, seconds), as published:
 // Morrison, Stephenson, Hohenkerk & Zawilski 2021, Proc. R. Soc. A 477, 20200776, Table S15.2020 (via Skyfield).
-// Used for the paint on the first globe and for "your sky". The audit does not use it.
+// Used for the paint on the first globe and for "your sky"; the years of the chronicle use what this
+// page measures there itself. The audit does not use the table.
+import { deltaT } from "./eclipse.js";
+import { MS, cOf } from "./audit.js";
 const ROWS = [ // from year, to year, a0, a1, a2, a3
   [-720,-100,20371.848,-9999.586,776.247,409.16],
   [-100,400,11557.668,-5822.27,1303.151,-503.433],
@@ -64,8 +67,8 @@ const ROWS = [ // from year, to year, a0, a1, a2, a3
 ];
 const far = y => -320 + 32.5 * ((y - 1825) / 100) ** 2, NOW = 2026, NOW_S = 69.1, END = 2500; // long-term parabola (2016)
 export function known(t) { // t in days from 2000-01-01 12:00
-  const y = 2000 + (t + 0.5) / 365.25;
-  if (y < ROWS[0][0] || y > END) return far(y);
+  const y = 2000 + (t + 0.5) / 365.25; if (y < -479) return deltaT(t, cOf(MS));
+  if (y > END) return far(y);
   if (y > ROWS.at(-1)[1]) { // measured value today, eased into the parabola by 2500
     const u = Math.max(0, (y - NOW) / (END - NOW)), s = 0.65 * (END - 1825) / 100 * (END - NOW) / 100;
     return NOW_S * (2 * u ** 3 - 3 * u * u + 1) + far(END) * (3 * u * u - 2 * u ** 3) + s * (u ** 3 - u * u) * 100;

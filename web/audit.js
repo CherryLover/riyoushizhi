@@ -70,8 +70,18 @@ export function kmBetween(a, b) {
   const r = Math.PI / 180, s = Math.sin(a[0] * r) * Math.sin(b[0] * r) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.cos((a[1] - b[1]) * r);
   return 6371 * Math.acos(Math.max(-1, Math.min(1, s)));
 }
-// Distance from Qufu to the centre line, km.
-export function miss(e, c) { return Math.min(...centreLine(e, deltaT(e.t, c), 0.01).map(p => kmBetween(p, [QUFU.lat, QUFU.lon]))); }
+// How far the ground where the Sun is covered whole passes from Qufu, km; 0 inside it, null if there is
+// none. From the nearest point of the centre line, walk towards Qufu to the edge of the shadow.
+export function miss(e, c) {
+  const dT = deltaT(e.t, c), r = Math.PI / 180, q = [QUFU.lat, QUFU.lon]; let p = null, d = Infinity;
+  if (local(e, Q, dT).central) return 0;
+  for (const a of centreLine(e, dT, 0.01)) { const k = kmBetween(a, q); if (k < d) { d = k; p = a; } }
+  if (!p) return null;
+  const v = ([a, b]) => [Math.cos(a * r) * Math.cos(b * r), Math.cos(a * r) * Math.sin(b * r), Math.sin(a * r)], u = v(q), w = v(p);
+  const at = f => { const [x, y, z] = u.map((k, i) => k + (w[i] - k) * f); return [Math.atan2(z, Math.hypot(x, y)) / r, Math.atan2(y, x) / r]; };
+  let a = 0, b = 1; for (let i = 0; i < 20; i++) { const m = (a + b) / 2; if (local(e, site(...at(m)), dT).central) b = m; else a = m; }
+  return kmBetween(at(b), q);
+}
 
 // How the Sun looks from a place at time t (hours): the Moon's offset in units of the Sun's radius,
 // right and up as the eye sees it with the horizon level, and the Moon's radius in the same units.
