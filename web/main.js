@@ -259,7 +259,7 @@ stage($("earth"), {
 
 // ---------- take something away and run it all again
 const slip = h => h === null ? "那个月没有日食" : Math.abs(h) < 0.01 ? "几乎没变" : `${h > 0 ? "晚" : "早"} ${Math.abs(h) < 1 ? Math.round(Math.abs(h) * 60) + " 分钟" : Math.abs(h).toFixed(1) + " 小时"}`;
-const BEST = FACTS.without.none.hits, rows = $("cases"), REAL = FACTS.without.none.e, realLine = K.centreLine(REAL, K.deltaT(REAL.t, C), 0.05);
+const AGREED = BOOK.filter(b => b.verdict === "match"), BEST = AGREED.length, rows = $("cases"), REAL = FACTS.without.none.e, realLine = K.centreLine(REAL, K.deltaT(REAL.t, C), 0.05);
 const fate = Object.fromEntries(CASES.map(k => [k.key, FACTS.without[k.key].e])); // what becomes of the eclipse of 709 BC
 let altBall = null, spare = null, busy = false, slide = null, touched = false;
 rows.innerHTML = CASES.map(k => {
@@ -288,7 +288,7 @@ rows.onclick = e => {
   const k = CASES.find(k => "c-" + k.key === li.id); touched = true; if (!li.classList.contains("on")) take(k.key);
   if (!btn || busy) return;
   const got = [], others = rows.querySelectorAll(".redo"), word = btn.lastChild, [bar, count, small] = ["i", "b", "small"].map(q => li.querySelector(q)), was = [bar.style.width, count.textContent, small.textContent];
-  const put = (w, n, t) => { bar.style.width = w; count.textContent = n; small.textContent = t; }, tally = () => { const r = A.score(BOOK, got, C); return [r, r.hits / BEST * 100 + "%", r.hits]; };
+  const put = (w, n, t) => { bar.style.width = w; count.textContent = n; small.textContent = t; }, tally = () => { const r = A.score(AGREED, got, C); return [r, r.hits / BEST * 100 + "%", r.hits]; };
   busy = true; spare ??= new Runner(); li.classList.add("run"); word.textContent = "0%"; put(0, "…", "公元 2000 年"); for (const b of others) b.disabled = b !== btn;
   const done = text => { busy = false; li.classList.remove("run"); word.textContent = text; for (const b of others) b.disabled = false; setTimeout(() => { if (!li.classList.contains("run")) word.textContent = "重新算"; }, 4000); };
   spare.run({ days: -BACK, drop: k.drop, flags: k.flags, after: 365.25 * 2470 }, m => {

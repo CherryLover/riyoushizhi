@@ -18,7 +18,7 @@ const book = RECORDS.map(([n, duke, y, bc, text, gz, note]) => {
 const res = RECORDS.map(([n, , , bc, , gz]) => A.check({ n, bc, gz, gi: gz ? K.ganzhiOf(gz) : -1 }, all, c)), luck = A.luck(res), seen = A.visible(all, c);
 const written = new Set(res.filter(x => x.hit && x.verdict !== "elsewhere").map(x => x.hit.e)), e709 = res[1].hit.e;
 const missed = seen.map(s => ({ day: [s.date.y, s.date.m, s.date.d], mag: r(s.L.mag, 2), face: A.face(s.e, A.Q, s.dT, s.L.t).map(v => r(v, 3)), n: written.has(s.e) ? res.find(x => x.hit?.e === s.e).rec.n : 0 }));
-const facts = { eclipses: all.length, steps: all.steps, moon: all.moon, whole: book[1].whole, without: JSON.parse(fs.readFileSync(new URL("../data/without.json", import.meta.url))) };
+const facts = { eclipses: all.length, steps: all.steps, moon: all.moon, whole: book[1].whole, without: Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(new URL("../data/without.json", import.meta.url)))).map(([k, { which, ...w }]) => [k, w])) };
 const line = o => "  " + JSON.stringify(o);
 fs.writeFileSync(new URL("../web/book.js", import.meta.url), `// Written by tools/make_book.mjs from data/chunqiu.mjs and one run of the engine.
 // day, on (ganzhi), hour (Qufu local time), alt, mag, face (how the Sun looked) and range (ms per

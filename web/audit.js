@@ -57,13 +57,13 @@ export function visible(list, c, y0 = -721, y1 = -480) {
   return find(list, jdnOf(y0, 1, 1) - J2000, jdnOf(y1, 5, 1) - J2000).map(e => atQufu(e, c)).filter(x => x.L.mag >= 0.01).sort((p, q) => p.e.t - q.e.t);
 }
 
-// The same check for a solar system with something missing: how many cyclical days still agree, and
-// how far (hours) the eclipse of 17 July 709 BC has slipped and what became of it; null if none falls within ten days.
+// The same check for a solar system with something missing: which of the records given still agree (give
+// the 29 that agree in the full one: others may come in by accident), and how far (hours) the eclipse of 17 July 709 BC has slipped and what became of it; null if none falls within ten days.
 export const T709 = -988885.9801;
 export function score(book, list, c) {
-  const hits = book.filter(b => b.gz && check({ ...b, gi: ganzhiOf(b.gz) }, list, c).verdict === "match").length;
+  const which = book.filter(b => b.gz && check({ ...b, gi: ganzhiOf(b.gz) }, list, c).verdict === "match").map(b => b.n);
   const near = list.filter(e => Math.abs(e.t - T709) < 10).sort((a, b) => Math.abs(a.t - T709) - Math.abs(b.t - T709))[0];
-  return { hits, slip: near ? (near.t - T709) * 24 : null, e: near ?? null };
+  return { hits: which.length, which, slip: near ? (near.t - T709) * 24 : null, e: near ?? null };
 }
 
 export function kmBetween(a, b) {

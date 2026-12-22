@@ -20,10 +20,10 @@ export const CASES = [
     went: "影子扫过西伯利亚和黑龙江，从日本北部出海，" },
   { key: "mercury", name: "水星", drop: [1], flags: 15,
     went: "影子扫过吉林和朝鲜，到了日本，" },
-  { key: "figure", name: "月球不够圆的部分", drop: [], flags: 11,
-    went: "影子扫过天津，从胶东出海，" },
   { key: "mars", name: "火星", drop: [4], flags: 15,
     went: "影子扫过渤海，擦过韩国南端，到了九州，" },
+  { key: "figure", name: "月球不够圆的部分", drop: [], flags: 11,
+    went: "影子扫过天津，从胶东出海，" },
   { key: "outer", name: "天王星、海王星、冥王星", drop: [7, 8, 9], flags: 15,
     went: "影子几乎没动，" },
 ];

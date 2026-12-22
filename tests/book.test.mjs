@@ -1,6 +1,6 @@
 // What the page says about the book is what the engine finds, and the sums behind the sentences hold.
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "fs";
-import { run, J, YEARS } from "./helpers.mjs"; import { BOOK, SEEN, FACTS } from "../web/book.js"; import { RECORDS } from "../data/chunqiu.mjs"; import * as K from "../web/eclipse.js"; import * as A from "../web/audit.js";
+import { run, J, YEARS } from "./helpers.mjs"; import { BOOK, SEEN, FACTS } from "../web/book.js"; import { RECORDS } from "../data/chunqiu.mjs"; import * as K from "../web/eclipse.js"; import * as A from "../web/audit.js"; import { CASES } from "../web/cases.js";
 const C = A.cOf(A.MS), html = fs.readFileSync(new URL("../web/index.html", import.meta.url), "utf8"), says = s => assert.ok(html.includes(s), `the page should say: ${s}`);
 
 test("37 records, each with its cyclical day in its own text", () => {
@@ -42,8 +42,10 @@ test("a fresh run gives the answers written on the page", async () => {
 });
 
 test("what the small print says about taking things away", () => {
-  const W = FACTS.without, R = J("data/refit.json"); assert.equal(W.jupiter.hits, 0); assert.equal(W.tide.both, 29); says("二十九条又都对得上");
-  assert.deepEqual([R.jupiter.hits, R.venus.hits, R.tide.hits], [28, 29, 19]); says("没有木星也能对上 28 条，没有金星 29 条"); says("只有 19 条"); for (const [k, r] of Object.entries(R)) if (k !== "tide") assert.ok(r.hits >= 27, `${k}: a new start makes up for it`); // refit.test.mjs runs two of these again
+  const W = FACTS.without, R = J("data/refit.json"), left = J("data/without.json"), agreed = BOOK.filter(b => b.verdict === "match").map(b => b.n);
+  assert.deepEqual(left.none.which, agreed); for (const [k, w] of [...Object.entries(left), ...Object.entries(R)]) { assert.equal(w.which.length, w.hits, k); assert.ok(w.which.every(n => agreed.includes(n)), `${k}: only the 29 count, not one that comes in by accident`); } // record 20 does in three of the runs
+  assert.deepEqual(CASES.map(k => W[k.key].hits), [29, 0, 0, 0, 16, 25, 26, 27, 28, 29, 29]); assert.equal(W.jupiter.hits, 0); assert.equal(W.tide.both, 29); says("二十九条又都对得上");
+  assert.deepEqual([R.jupiter.hits, R.venus.hits, R.tide.hits], [28, 29, 18]); says("没有木星也能对上 28 条，没有金星 29 条"); says("只有 18 条"); for (const [k, r] of Object.entries(R)) if (k !== "tide") assert.ok(r.hits >= 26, `${k}: a new start makes up for it`); // refit.test.mjs runs two of these again
 });
 
 test("without this or that: the shadow of 709 BC goes where the page says", () => {
