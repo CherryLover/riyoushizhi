@@ -9,6 +9,8 @@ export async function open(opt = {}, init) {
   p.on("pageerror", e => bad.push(e.message)); p.on("console", m => { if (m.type() === "error") bad.push(m.text()); }); p.on("requestfailed", r => bad.push("failed " + r.url()));
   if (init) await p.addInitScript(init); await p.goto(url); return p;
 }
-export const text = (p, id) => p.textContent("#" + id), has = (p, id, re, ms = 45000) => p.waitForFunction(([id, s]) => new RegExp(s).test(document.getElementById(id).textContent), [id, re.source], { timeout: ms });
+export const text = (p, id) => p.textContent("#" + id), has = (p, id, re, ms = 90000) => p.waitForFunction(([id, s]) => new RegExp(s).test(document.getElementById(id).textContent), [id, re.source], { timeout: ms });
+// Wait until the page has drawn n more frames. Never wait for seconds: a machine without a graphics card may draw only a few frames in each.
+export const frames = (p, n) => p.waitForFunction(n => { const w = window.waited ??= { n: 0 }; if (++w.n < n) return false; delete window.waited; return true; }, n, { polling: "raf", timeout: 90000 });
 export const slide = (p, id, v) => p.evaluate(([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); }, [id, v]);
 export const see = (p, sel) => p.evaluate(s => document.querySelector(s).scrollIntoView({ behavior: "instant" }), sel);
