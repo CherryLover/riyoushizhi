@@ -77,3 +77,14 @@ npm test
 ## 出处
 
 《春秋》经文：[Kanripo KR1e0001](https://github.com/kanripo/KR1e0001)，校以四库本和四部丛刊本，另与维基文库独立录文逐字比对。前人的对账：《梦溪笔谈》卷十八，[Kanripo KR3j0092](https://github.com/kanripo/KR3j0092)。日食表：Fred Espenak、Jean Meeus，[Five Millennium Catalog of Solar Eclipses](https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html)（NASA/TP-2009-214174），收在 `data/nasa.csv`；Eclipse Predictions by Fred Espenak (NASA's GSFC)。起始状态：[JPL DE441](https://ssd.jpl.nasa.gov/doc/Park.2021.AJ.DE440.pdf)。地球自转：[Stephenson、Morrison、Hohenkerk 2016](https://doi.org/10.1098/rspa.2016.0404)；[Morrison 等 2021](https://doi.org/10.1098/rspa.2020.0776)，其中的 [ΔT 表](https://doi.org/10.6084/m9.figshare.13885863)以 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 发布，收在 `data/deltat.json`；[Hayakawa 等 2025](https://doi.org/10.3847/2041-8213/ae0461)。海岸线：Natural Earth（公有领域）。字体：思源宋体、朱雀仿宋，均为 SIL OFL，页面里只带用到的字，许可全文在 `web/fonts/OFL.txt`。
+
+## 许可
+
+代码用 [MIT 许可证](LICENSE)：可以随便用、改、再分发，留着版权声明就行。
+
+下面这些是别人的，不在 MIT 之内，各按各的条款：
+
+- `web/fonts/` 里的两款字体：[SIL OFL 1.1](web/fonts/OFL.txt)。
+- `data/deltat.json` 和 `web/rotation.js` 里的 ΔT 表：[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，转用时要注明作者。
+- `data/nasa.csv`：转用时要写上 “Eclipse Predictions by Fred Espenak (NASA's GSFC)”。
+- `web/index.html` 末尾那行脚本：claude.ai 提供的标准脚本。

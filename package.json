@@ -1,6 +1,7 @@
 {
   "name": "riyoushizhi",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "日有食之：在浏览器里把太阳系倒回春秋，核对三十七条日食记录",
   "scripts": {
