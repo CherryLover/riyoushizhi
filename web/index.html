@@ -5,6 +5,15 @@
 <title>日有食之</title>
 <meta name="claude:search" content="一个倒着运行太阳系的中文互动网页：从 2000 年元旦的星体位置出发，倒推两千七百年，找出每一次日食，逐条核对《春秋》里的三十七条日食记录，再用这本书量出地球自转变慢了多少。读者可以拖动地球仪和滑块，拿掉木星重新算，查自己城市的上一次和下一次日全食。画面是朱红和漆黑，主角是一颗黑漆地球仪。相关说法：天文考古、历史日食、N 体模拟、地球自转减慢。">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="从 2000 年元旦太阳、月亮和行星的位置出发，在你的浏览器里把太阳系倒回两千七百年前，和《春秋》的三十七条日食记录逐条对账。再看看拿掉木星会怎样，你头顶的下一次日全食是哪天。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="日有食之">
+<meta property="og:description" content="从 2000 年元旦太阳、月亮和行星的位置出发，在你的浏览器里把太阳系倒回两千七百年前，和《春秋》的三十七条日食记录逐条对账。再看看拿掉木星会怎样，你头顶的下一次日全食是哪天。">
+<meta property="og:url" content="https://cherrylover.github.io/riyoushizhi/">
+<meta property="og:image" content="https://cherrylover.github.io/riyoushizhi/first-screen.jpg">
+<meta property="og:image:alt" content="黑色的地球仪上画着几千道日食的影子走过的路，旁边是“有食之”三个大字">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c5301d'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='%2317100f'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/song.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -183,7 +192,7 @@
           <li>起点：<a href="https://ssd.jpl.nasa.gov/doc/Park.2021.AJ.DE440.pdf">JPL DE441</a>；核对：<a href="https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html">NASA 日食表</a></li>
           <li>海岸线：Natural Earth；字体：思源宋体、朱雀仿宋</li>
         </ul>
-        <p class="small">计算程序从头写起：十一个天体，广义相对论，地球和月球的形状，潮汐，每步五分之一天。用 C 写成，编译后 24 KB，没有用现成的天文库。事先写好的答案只有春秋那二百多年的，用来和你设备上算的对照；另外存了一张别人量出来的地球自转表，开头那颗球和“你头顶”要用。作者是 Claude。</p>
+        <p class="small">计算程序从头写起：十一个天体，广义相对论，地球和月球的形状，潮汐，每步五分之一天。用 C 写成，编译后 24 KB，没有用现成的天文库。事先写好的答案只有春秋那二百多年的，用来和你设备上算的对照；另外存了一张别人量出来的地球自转表，开头那颗球和“你头顶”要用。作者是 Claude。源代码在 <a href="https://github.com/CherryLover/riyoushizhi">GitHub</a> 上，每次改动都会自动重新对账。</p>
       </div>
     </div>
   </div>

@@ -3,6 +3,7 @@
 name: 对账
 on: [push, pull_request, workflow_dispatch]
 permissions: { contents: read }
+concurrency: { group: "${{ github.ref }}", cancel-in-progress: true } # 连着推送时，只管最后一次
 jobs:
   verify:
     name: 跑全部测试
@@ -24,3 +25,18 @@ jobs:
         with: { node-version: 22 }
       - run: clang --version && ./build.sh && node tools/make_without.mjs && node tools/make_refit.mjs && node tools/make_book.mjs
       - run: git status --short && git diff --stat && test -z "$(git status --short)"
+  publish:
+    name: 更新网页
+    needs: [verify, regenerate] # 对账没过，网上那份就不动
+    if: github.ref == 'refs/heads/main' && github.event.repository.has_pages # 没开 Pages 的仓库跳过
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: read, pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.page.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp docs/first-screen.jpg web/ # 别处贴出链接时显示的图
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: web }
+      - id: page
+        uses: actions/deploy-pages@v5

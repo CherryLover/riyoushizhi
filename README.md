@@ -50,7 +50,7 @@ npm install && npx playwright install chromium
 npm test
 ```
 
-推送到 GitHub 之后，`.github/workflows/verify.yml` 每次自动做两件事：跑这一整套测试；再把上面“重新生成”那一行从头跑一遍，要求每个文件逐字节不变。
+推送到 GitHub 之后，`.github/workflows/verify.yml` 每次自动做两件事：跑这一整套测试；再把上面“重新生成”那一行从头跑一遍，要求每个文件逐字节不变。两件都通过，才把 `web/` 更新到 GitHub Pages；没开 Pages 的仓库跳过这一步。
 
 | 测试 | 对照物 | 结果 |
 | --- | --- | --- |
