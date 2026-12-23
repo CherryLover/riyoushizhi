@@ -1,5 +1,9 @@
 # 日有食之
 
+[![对账](https://github.com/CherryLover/riyoushizhi/actions/workflows/verify.yml/badge.svg)](https://github.com/CherryLover/riyoushizhi/actions/workflows/verify.yml)
+
+![网页的第一屏：黑色的地球仪上画着几千道日食的影子走过的路，亮着的是《春秋》写到的；右边是“有食之”三个大字](docs/first-screen.jpg)
+
 一个中文互动网页。它从 2000 年元旦中午十一个天体的位置和速度出发，在读者的浏览器里把太阳系往回倒两千七百多年，找出每一次日食，逐条核对《春秋》里的三十七条日食记录，再反过来用这本书量出地球自转变慢了多少。
 
 `web/` 里是完整的页面，没有打包步骤，也没有外部依赖：
@@ -24,7 +28,7 @@ npm start
 | `web/cases.js` | 可以从太阳系里拿掉的十样东西。 |
 | `web/rotation.js` | 别人量出来的地球自转表（Morrison 等 2021），只给开头那颗球和“你头顶”用；春秋那二百多年用页面自己量出的 1.77。对账不用这张表。 |
 
-改过 `engine.c` 或 `data/` 之后重新生成：
+改过 `engine.c` 或 `data/` 之后重新生成（要有 clang 和 wasm-ld，这里用的是 18.1.3；全部跑完两三分钟）：
 
 ```bash
 ./build.sh && node tools/make_without.mjs && node tools/make_refit.mjs && node tools/make_book.mjs
@@ -69,4 +73,4 @@ npm test
 
 ## 出处
 
-《春秋》经文：[Kanripo KR1e0001](https://github.com/kanripo/KR1e0001)，校以四库本和四部丛刊本，另与维基文库独立录文逐字比对。前人的对账：《梦溪笔谈》卷十八，[Kanripo KR3j0092](https://github.com/kanripo/KR3j0092)。日食表：Fred Espenak、Jean Meeus，[Five Millennium Catalog of Solar Eclipses](https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html)（NASA/TP-2009-214174），收在 `data/nasa.csv`；Eclipse Predictions by Fred Espenak (NASA's GSFC)。起始状态：JPL DE441。地球自转：Stephenson、Morrison、Hohenkerk 2016；Morrison 等 2021；Hayakawa 等 2025。海岸线：Natural Earth（公有领域）。字体：思源宋体、朱雀仿宋，均为 SIL OFL，页面里只带用到的字。
+《春秋》经文：[Kanripo KR1e0001](https://github.com/kanripo/KR1e0001)，校以四库本和四部丛刊本，另与维基文库独立录文逐字比对。前人的对账：《梦溪笔谈》卷十八，[Kanripo KR3j0092](https://github.com/kanripo/KR3j0092)。日食表：Fred Espenak、Jean Meeus，[Five Millennium Catalog of Solar Eclipses](https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html)（NASA/TP-2009-214174），收在 `data/nasa.csv`；Eclipse Predictions by Fred Espenak (NASA's GSFC)。起始状态：JPL DE441。地球自转：Stephenson、Morrison、Hohenkerk 2016；Morrison 等 2021；Hayakawa 等 2025。海岸线：Natural Earth（公有领域）。字体：思源宋体、朱雀仿宋，均为 SIL OFL，页面里只带用到的字，许可全文在 `web/fonts/OFL.txt`。
