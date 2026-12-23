@@ -10,3 +10,13 @@ test("a worker that dies half way: the old numbers come back and a second try wo
   await p.click("#c-tide .redo"); await word(/%/); assert.notEqual(await row(), was); await word(/没算成/); assert.equal(await row(), was); assert.equal(await p.locator("#cases .redo:disabled").count(), 0); await word(/重新算/);
   await p.click("#c-tide .redo"); await word(/秒/); assert.equal(await row(), was); assert.deepEqual(p.bad, []); await p.close();
 });
+test("a browser from before 2022: no svh, no overflow: clip, no at() or findLast()", async () => { // without svh the first globe once doubled in size with every frame
+  const old = async r => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace(/1svh/g, "1xvh").replace(/overflow(-x)?: clip/g, "overflow$1: xlip") }); };
+  const p = await open({ viewport: { width: 390, height: 844 } }, () => { delete window.Worker; delete Array.prototype.at; delete Array.prototype.findLast; }, p => p.route("**/style.css", old));
+  await has(p, "times", /到公元 3000 年还有/); assert.match(await text(p, "turnLast"), /1277 年/); assert.match(await text(p, "agree"), /答案一致/);
+  const [ball, canvas, letters, page] = await p.evaluate(() => [document.querySelector("h1 .ball").offsetWidth, document.getElementById("sun").width, document.querySelector("h1 .col").offsetHeight, document.documentElement.scrollWidth]);
+  assert.ok(ball > 240 && ball < 270 && canvas <= ball * 2 && letters === ball, `ball ${ball}, canvas ${canvas}, letters ${letters}`); assert.equal(page, 390, "nothing sticks out sideways"); assert.deepEqual(p.bad, []); await p.close();
+});
+test("a script that does not arrive: the page says so instead of waiting", async () => {
+  const p = await open({}, null, p => p.route("**/sky.js", r => r.abort())); await has(p, "found", /没能跑起来/); assert.doesNotMatch(await p.evaluate(() => document.body.innerText), /正在算|正在往后算|重新计算/); await p.close();
+});

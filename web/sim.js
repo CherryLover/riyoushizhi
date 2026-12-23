@@ -8,7 +8,7 @@ import { stroke } from "./stroke.js";
 const STEP = 0.2; // days
 const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 let engine; // both builds give the same bits; the first is about a third faster
-const load = () => engine ??= (b => WebAssembly.compile(WebAssembly.validate(b) ? b : bytes(PLAIN)))(bytes(SIMD));
+const load = () => engine = engine || (b => WebAssembly.compile(WebAssembly.validate(b) ? b : bytes(PLAIN)))(bytes(SIMD));
 
 // days: how far to go, negative for the past. drop: bodies whose mass is set to zero.
 // flags: 1 relativity, 2 the Earth's bulge, 4 the Moon's figure, 8 tides.

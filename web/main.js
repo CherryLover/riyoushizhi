@@ -290,12 +290,12 @@ rows.onclick = e => {
   if (!btn || busy) return;
   const got = [], others = rows.querySelectorAll(".redo"), word = btn.lastChild, [bar, count, small] = ["i", "b", "small"].map(q => li.querySelector(q)), was = [bar.style.width, count.textContent, small.textContent];
   const put = (w, n, t) => { bar.style.width = w; count.textContent = n; small.textContent = t; }, tally = () => { const r = A.score(AGREED, got, C); return [r, r.hits / BEST * 100 + "%", r.hits]; };
-  busy = true; spare ??= new Runner(); li.classList.add("run"); word.textContent = "0%"; put(0, "…", "公元 2000 年"); for (const b of others) b.disabled = b !== btn;
+  busy = true; spare = spare || new Runner(); li.classList.add("run"); word.textContent = "0%"; put(0, "…", "公元 2000 年"); for (const b of others) b.disabled = b !== btn;
   const done = text => { busy = false; li.classList.remove("run"); word.textContent = text; for (const b of others) b.disabled = false; setTimeout(() => { if (!li.classList.contains("run")) word.textContent = "重新算"; }, 4000); };
   spare.run({ days: -BACK, drop: k.drop, flags: k.flags, after: 365.25 * 2470 }, m => {
     if (m.error) { spare.stop(); spare = null; put(...was); return done("没算成"); } // the next try gets a new worker
     got.push(...m.eclipses); word.textContent = Math.floor(m.part * 100) + "%"; li.style.setProperty("--p", m.part);
-    if (!m.end) return m.t > sealed(BOOK.at(-1)) ? put(0, "…", yearName(Math.round(2000 + m.t / 365.25))) : put(...tally().slice(1), yearName(Math.round(2000 + m.t / 365.25))); // once in the book's own years the count goes up record by record
+    if (!m.end) return m.t > sealed(BOOK[BOOK.length - 1]) ? put(0, "…", yearName(Math.round(2000 + m.t / 365.25))) : put(...tally().slice(1), yearName(Math.round(2000 + m.t / 365.25))); // once in the book's own years the count goes up record by record
     const [r, w, n] = tally(); put(w, n, k.key === "none" ? was[2] : slip(r.slip)); fate[k.key] = r.e; done(`${(m.ms / 1000).toFixed(1)} 秒`); say(`${k.key === "none" ? "" : "拿掉"}${k.name}：对得上 ${r.hits} 条。`);
     if (li.classList.contains("on")) take(k.key);
   });
@@ -344,8 +344,8 @@ addEventListener("claude:export", e => e.detail.setRows("#swarm", SEEN.map(s => 
 const NOW = Date.now() / 86400000 + 2440587.5 - K.J2000, CHINA = /Shanghai|Hong_Kong|Macau|Taipei/; let youBall = null;
 const slack = t => { const n = Math.max(0, (t - NOW) / 365.25); return 0.0508 * n ** 1.5 * Math.sqrt(1 + n / 2500); }; // how far (s) a forecast of the Earth's rotation may be off: one standard error, the formula NASA uses
 const here = { name: "北京", lat: 39.91, lon: 116.40, zone: "Asia/Shanghai" };
-$("city").innerHTML = Object.entries(CITIES).map(([g, list]) => `<optgroup label="${g}">${list.map(c => `<option${c[0] === here.name ? " selected" : ""}>${c[0]}</option>`).join("")}</optgroup>`).join("");
-const clocks = {}, clockOf = zone => clocks[zone] ??= new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" });
+$("city").innerHTML = Object.entries(CITIES).map(([g, list]) => `<optgroup label="${g}">${list.map(c => `<option value="${c[0]}"${c[0] === here.name ? " selected" : ""}>${c[0]}</option>`).join("")}</optgroup>`).join("");
+const clocks = {}, clockOf = zone => clocks[zone] || (clocks[zone] = new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }));
 const legal = x => here.zone && x.e.t > (here.zone === "Asia/Shanghai" ? -18354.5 : -36525); // clocks on the wall since 1900 (one clock for all of China only since October 1949), the Sun before that and on open ground
 function civil(x, shift = 0) { // local day and hour, `shift` hours after the deepest moment
   const ut = K.J2000 + x.e.t + (x.L.t + shift) / 24 - x.dT / 86400;
@@ -357,7 +357,7 @@ function place() {
   if (broken) { $("turnNext").textContent = $("turnLast").textContent = "这一节要现场算，你的浏览器算不了"; $("soon").innerHTML = ""; $("how").hidden = $("soon").previousElementSibling.hidden = true; return; }
   if (trip.first) return; // still on the way back
   const s = K.site(here.lat, here.lon), seen = all.map(e => { const dT = known(e.t); return { e, dT, L: K.local(e, s, dT) }; }).filter(x => x.L.mag >= 0.01).sort((a, b) => a.e.t - b.e.t);
-  const dark = seen.filter(x => x.L.central && x.L.total), next = dark.find(x => x.e.t > NOW), last = dark.findLast(x => x.e.t <= NOW);
+  const dark = seen.filter(x => x.L.central && x.L.total), next = dark.find(x => x.e.t > NOW), last = dark.filter(x => x.e.t <= NOW).pop();
   const sure = x => x.e.t < NOW || [-1, 1].every(k => { const L = K.local(x.e, s, x.dT + k * slack(x.e.t)); return L.central && L.total; }); // would it still be total here if the Earth turned a little faster or slower?
   const era = x => (CHINA.test(here.zone) ? "" : "时当中国") + eraOf(civil(x).day[0]).replace(/^.$/, "$&代");
   const when = x => x.e.t > -36525 ? `${legal(x) ? "" : "当地太阳时 "}${clock(civil(x, -x.L.dur / 7200).hour, 1)} 起，` : `${era(x)}，`;
@@ -382,4 +382,5 @@ $("city").onchange = e => { const c = Object.values(CITIES).flat().find(c => c[0
 
 $("soon").innerHTML = `<li>${sun()}<span>正在算</span><small>&nbsp;</small></li>`.repeat(4);
 show(2); rate(+$("rate").value); swarm(); eraStrip($("dark"), -722, 3000); rewind();
+addEventListener("pageshow", () => { rate(+$("rate").value); if ($("city").value !== here.name) $("city").onchange({ target: $("city") }); }); // on the way back Chrome refills the slider and the menu after this script has run, and tells nobody
 requestAnimationFrame(function loop(now) { for (const s of stages.values()) if (s.on) s.draw?.(now); requestAnimationFrame(loop); });

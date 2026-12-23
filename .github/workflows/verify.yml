@@ -38,6 +38,7 @@ jobs:
     permissions: { pages: write, id-token: write }
     environment: { name: github-pages, url: "${{ steps.page.outputs.page_url }}" }
     steps:
+      - run: sleep 45 # 刚打好的包，有时要过几十秒 deploy-pages 才找得到
       - id: page
         uses: actions/deploy-pages@v5
         with: { artifact_name: "${{ needs.regenerate.outputs.page }}" }

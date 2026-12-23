@@ -34,7 +34,7 @@ const far = y => -320 + 32.5 * ((y - 1825) / 100) ** 2, NOW = 2026, NOW_S = 69.1
 export function known(t) { // t in days from 2000-01-01 12:00
   const y = 2000 + (t + 0.5) / 365.25; if (y < -479) return deltaT(t, cOf(MS));
   if (y > END) return far(y);
-  if (y > ROWS.at(-1)[1]) { // measured value today, eased into the parabola by 2500
+  if (y > ROWS[ROWS.length - 1][1]) { // measured value today, eased into the parabola by 2500
     const u = Math.max(0, (y - NOW) / (END - NOW)), s = 0.65 * (END - 1825) / 100 * (END - NOW) / 100;
     return NOW_S * (2 * u ** 3 - 3 * u * u + 1) + far(END) * (3 * u * u - 2 * u ** 3) + s * (u ** 3 - u * u) * 100;
   }
