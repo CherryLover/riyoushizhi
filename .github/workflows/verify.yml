@@ -19,24 +19,25 @@ jobs:
     name: 从源码重新生成
     runs-on: ubuntu-24.04 # 自带的 clang 是 18.1.3，和仓库里的 .wasm 用的是同一版
     timeout-minutes: 20
+    outputs: { page: "github-pages-${{ github.run_attempt }}" } # 带上第几次：重跑时不和上一次的重名
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: clang --version && ./build.sh && node tools/make_without.mjs && node tools/make_refit.mjs && node tools/make_book.mjs
       - run: git status --short && git diff --stat && test -z "$(git status --short)"
+      - run: cp docs/first-screen.jpg web/ # 别处贴出链接时显示的图
+      - uses: actions/upload-pages-artifact@v5 # 在这里就打包：紧挨着部署才打包的话，deploy-pages 有时还找不到它
+        with: { path: web, name: "github-pages-${{ github.run_attempt }}" }
   publish:
     name: 更新网页
     needs: [verify, regenerate] # 对账没过，网上那份就不动
     if: github.ref == 'refs/heads/main' && github.event.repository.has_pages # 没开 Pages 的仓库跳过
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions: { contents: read, pages: write, id-token: write }
+    permissions: { pages: write, id-token: write }
     environment: { name: github-pages, url: "${{ steps.page.outputs.page_url }}" }
     steps:
-      - uses: actions/checkout@v7
-      - run: cp docs/first-screen.jpg web/ # 别处贴出链接时显示的图
-      - uses: actions/upload-pages-artifact@v5
-        with: { path: web }
       - id: page
         uses: actions/deploy-pages@v5
+        with: { artifact_name: "${{ needs.regenerate.outputs.page }}" }

@@ -2,6 +2,8 @@
 
 [![对账](https://github.com/CherryLover/riyoushizhi/actions/workflows/verify.yml/badge.svg)](https://github.com/CherryLover/riyoushizhi/actions/workflows/verify.yml)
 
+在线看：**<https://cherrylover.github.io/riyoushizhi/>**
+
 ![网页的第一屏：黑色的地球仪上画着几千道日食的影子走过的路，亮着的是《春秋》写到的；右边是“有食之”三个大字](docs/first-screen.jpg)
 
 一个中文互动网页。它从 2000 年元旦中午十一个天体的位置和速度出发，在读者的浏览器里把太阳系往回倒两千七百多年，找出每一次日食，逐条核对《春秋》里的三十七条日食记录，再反过来用这本书量出地球自转变慢了多少。
