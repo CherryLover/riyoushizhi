@@ -6,7 +6,7 @@
 
 一个中文互动网页。它从 2000 年元旦中午十一个天体的位置和速度出发，在读者的浏览器里把太阳系往回倒两千七百多年，找出每一次日食，逐条核对《春秋》里的三十七条日食记录，再反过来用这本书量出地球自转变慢了多少。
 
-`web/` 里是完整的页面，没有打包步骤，也没有外部依赖：
+`web/` 里是完整的页面，没有打包步骤，也没有外部依赖。在本地打开要先装 Node.js（22 或更新）：
 
 ```bash
 npm start
@@ -50,17 +50,17 @@ npm install && npx playwright install chromium
 npm test
 ```
 
-推送到 GitHub 之后，`.github/workflows/verify.yml` 每次都会自动跑同一套测试。
+推送到 GitHub 之后，`.github/workflows/verify.yml` 每次自动做两件事：跑这一整套测试；再把上面“重新生成”那一行从头跑一遍，要求每个文件逐字节不变。
 
 | 测试 | 对照物 | 结果 |
 | --- | --- | --- |
 | `nasa` | NASA《五千年日食表》，公元前 724 年到公元 3000 年 | 8,869 次一次不漏；多出一次（公元 50 年，半影的边擦着地球过去，进出不到一公里）；时刻最多差 32 秒，γ 最多差 0.0004；三次临界情形的类型不同 |
 | `engine` | JPL DE441 | 月球黄经：前推 5 个世纪差 0.9″，倒回 27 个世纪差 57″，相当于日食早到不到两分钟 |
-| `places` | 瑞士星历（内置的 Moshier 理论），九个地点 | 1900 年以后，初亏和复圆相差 12 秒以内，食甚 23 秒以内，食分差 0.0013 以内；春秋时期时刻差约 150 秒（最多 208 秒），食分差 0.007 以内，来自两种月球理论的潮汐参数不同 |
+| `places` | 瑞士星历（内置的 Moshier 理论），九个地点；缺口不到 5% 的 21 次擦边不计 | 1900 年以后，初亏和复圆相差 12 秒以内，食甚 23 秒以内，食分差 0.0014 以内；春秋时期时刻差约 150 秒（最多 208 秒），食分差 0.007 以内，来自两种月球理论的潮汐参数不同 |
 | `bits-*` | 自己 | 两份 WebAssembly 倒退 4,972,879 步，月球坐标逐位相同 |
-| `book` | 页面上的文字 | 页面里的统计数字都由一次新的计算得出；拿掉一样东西之后，影子确实经过文字里写的地方 |
-| `refit` | 自己 | 重新调过起点之后，最近三百年的太阳和月亮离原样不到 30″；没有木星对上 28 条，没有潮汐只有 18 条 |
-| `page*` | 真实浏览器 | 所有控件；320 到 768 像素宽，还有横放的手机；没有 WebGL、Worker 或 WebAssembly 时的表现 |
+| `book` | 页面上的文字 | 对账的统计数字由一次新的计算得出；拿掉一样东西之后，影子确实经过文字里写的地方。拿掉之后还剩几条，在“重新生成”时核对 |
+| `refit` | 自己 | 没有木星或没有潮汐，重新调过起点之后，最近三百年的太阳和月亮离原样都不到 30″，倒回去分别对上 28 条和 18 条 |
+| `page*` | 真实浏览器 | 主要控件；320 到 768 像素宽，还有横放的手机；没有 WebGL、Worker 或 WebAssembly 时的表现 |
 
 ## 知道的局限
 
@@ -73,4 +73,4 @@ npm test
 
 ## 出处
 
-《春秋》经文：[Kanripo KR1e0001](https://github.com/kanripo/KR1e0001)，校以四库本和四部丛刊本，另与维基文库独立录文逐字比对。前人的对账：《梦溪笔谈》卷十八，[Kanripo KR3j0092](https://github.com/kanripo/KR3j0092)。日食表：Fred Espenak、Jean Meeus，[Five Millennium Catalog of Solar Eclipses](https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html)（NASA/TP-2009-214174），收在 `data/nasa.csv`；Eclipse Predictions by Fred Espenak (NASA's GSFC)。起始状态：JPL DE441。地球自转：Stephenson、Morrison、Hohenkerk 2016；Morrison 等 2021；Hayakawa 等 2025。海岸线：Natural Earth（公有领域）。字体：思源宋体、朱雀仿宋，均为 SIL OFL，页面里只带用到的字，许可全文在 `web/fonts/OFL.txt`。
+《春秋》经文：[Kanripo KR1e0001](https://github.com/kanripo/KR1e0001)，校以四库本和四部丛刊本，另与维基文库独立录文逐字比对。前人的对账：《梦溪笔谈》卷十八，[Kanripo KR3j0092](https://github.com/kanripo/KR3j0092)。日食表：Fred Espenak、Jean Meeus，[Five Millennium Catalog of Solar Eclipses](https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html)（NASA/TP-2009-214174），收在 `data/nasa.csv`；Eclipse Predictions by Fred Espenak (NASA's GSFC)。起始状态：[JPL DE441](https://ssd.jpl.nasa.gov/doc/Park.2021.AJ.DE440.pdf)。地球自转：[Stephenson、Morrison、Hohenkerk 2016](https://doi.org/10.1098/rspa.2016.0404)；[Morrison 等 2021](https://doi.org/10.1098/rspa.2020.0776)，其中的 [ΔT 表](https://doi.org/10.6084/m9.figshare.13885863)以 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 发布，收在 `data/deltat.json`；[Hayakawa 等 2025](https://doi.org/10.3847/2041-8213/ae0461)。海岸线：Natural Earth（公有领域）。字体：思源宋体、朱雀仿宋，均为 SIL OFL，页面里只带用到的字，许可全文在 `web/fonts/OFL.txt`。

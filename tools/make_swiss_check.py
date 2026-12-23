@@ -1,6 +1,8 @@
 """An outside opinion on what each place saw: Swiss Ephemeris (its built-in Moshier theory, which
 shares nothing with our engine), told to use the same Delta T.   -> data/swiss_check.json
-usage: make_swiss_check.py eclipses.json   (the list our engine writes, only for dates and Delta T)"""
+usage: make_swiss_check.py eclipses.json   (our own eclipses, only for dates and Delta T), written by
+node --input-type=module -e 'import { eclipses } from "./tools/run.mjs"; import fs from "fs"; fs.writeFileSync("eclipses.json", JSON.stringify([...await eclipses(-365.25*2723), ...await eclipses(365.25*1001)]))'
+"""
 import json, os, sys, swisseph as swe
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 E = sorted(json.load(open(sys.argv[1])), key=lambda e: e["t"]); C = 1.77 * 36525 / 2000  # the page's slowdown

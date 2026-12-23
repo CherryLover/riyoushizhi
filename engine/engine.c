@@ -33,6 +33,7 @@ enum { F_GR = 1, F_BULGE = 2, F_MOONFIG = 4, F_TIDE = 8 };
 
 #define AU_KM 149597870.7
 static const f64 C2 = 173.1446326742403 * 173.1446326742403; // c^2, (AU/day)^2
+// Radii, J2, C22 and the Moon's moment ratios: constants of JPL DE441 (header.441).
 static const f64 RE = 6378.1366 / AU_KM;
 static const f64 RM = 1738.0 / AU_KM;
 static const f64 J2E = 0.00108262539;

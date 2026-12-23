@@ -1,11 +1,16 @@
 The two fonts in this directory are cut down to the characters that the page sets in them.
+For the fonts themselves go to https://fonts.google.com/noto/specimen/Noto+Serif+SC and
+https://github.com/TrionesType/zhuque.
 
 song.woff2 - from Noto Serif SC (the Google Fonts name of Source Han Serif), weight axis fixed
 (c) 2017-2024 Adobe (http://www.adobe.com/).
+Copyright 2012 Google Inc. All Rights Reserved.
 
 fang.woff2 - from Zhuque Fangsong (technical preview)
 Copyright (c) 2023, Zhejiang JadeFoci Techonology Co. LTD
 (https://www.jadefoci.com/)
+Some of its punctuation marks come from Alegreya
+Copyright 2011 The Alegreya Project Authors (https://github.com/huertatipografica/Alegreya)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

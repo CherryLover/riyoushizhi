@@ -1,6 +1,6 @@
 // Written by build.sh from data/deltat.json.
 // How far the turning Earth lags a perfect clock (Delta T, seconds), as published:
-// Morrison, Stephenson, Hohenkerk & Zawilski 2021, Proc. R. Soc. A 477, 20200776, Table S15.2020 (via Skyfield).
+// Morrison, Stephenson, Hohenkerk & Zawilski 2021, Proc. R. Soc. A 477, 20200776, Table S15.2020 (via Skyfield), https://doi.org/10.6084/m9.figshare.13885863, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/.
 // Used for the paint on the first globe and for "your sky"; the years of the chronicle use what this
 // page measures there itself. The audit does not use the table.
 import { deltaT } from "./eclipse.js";

@@ -3,7 +3,8 @@ import fs from "fs";
 const at = p => new URL("../" + p, import.meta.url), J = p => JSON.parse(fs.readFileSync(at(p))), I = J("data/init.json");
 const b64 = p => fs.readFileSync(at(p)).toString("base64").replace(/.{1,120}/g, m => `  "${m}" +\n`).replace(/ \+\n$/, ";\n");
 const B = ["sun", "mercury", "venus", "earth", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto", "moon"];
-fs.writeFileSync(at("web/start.js"), `// Written by build.sh. Everything the simulation starts from; the numbers are JPL's.
+fs.writeFileSync(at("web/start.js"), `// Written by build.sh. Everything the simulation starts from. The numbers are JPL's, except the
+// Earth's pole and origin of longitude (IAU 2006/2000A, from ERFA) and TIDE (fitted here to DE441).
 //
 // Positions (au), velocities (au/day) and masses (GM, au^3/day^2) of eleven bodies on
 // 2000-01-01 12:00 TDB, solar-system barycentre, ICRF axes: JPL DE441.
